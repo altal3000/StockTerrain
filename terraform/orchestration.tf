@@ -98,14 +98,14 @@ EOF
 # 5. Match new object events in the raw/ folder
 resource "aws_cloudwatch_event_rule" "s3_upload_rule" {
   name        = "trigger-sfn-on-s3-upload"
-  description = "Trigger Step Function when a file is uploaded to S3 prices folder"
+  description = "Trigger Step Function when the scraper finishes its run"
 
   event_pattern = jsonencode({
     source      = ["aws.s3"]
     detail-type = ["Object Created"]
     detail = {
       bucket = { name = [aws_s3_bucket.data_lake.id] }
-      object = { key = [{ prefix = "prices/" }] }
+      object = { key = ["markers/scrape_complete.json"] }
     }
   })
 }

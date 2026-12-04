@@ -28,7 +28,18 @@ resource "aws_iam_role_policy" "lambda_s3_write" {
       {
         Action   = ["s3:GetObject"]
         Effect   = "Allow"
-        Resource = "${aws_s3_bucket.data_lake.arn}/config/*"
+        Resource = ["${aws_s3_bucket.data_lake.arn}/config/*", "${aws_s3_bucket.data_lake.arn}/prices/*"]
+      },
+      {
+        # lets a missing price file read as "not found" instead of "access denied"
+        Action   = ["s3:ListBucket"]
+        Effect   = "Allow"
+        Resource = aws_s3_bucket.data_lake.arn
+      },
+      {
+        Action   = ["s3:PutObject"]
+        Effect   = "Allow"
+        Resource = "${aws_s3_bucket.data_lake.arn}/markers/*"
       }
     ]
   })

@@ -1,9 +1,12 @@
+"""Daily scraper: checks the last few days for every ticker, repairs gaps,
+loads full history for new tickers, then signals once that processing can start."""
 import csv
 import io
 import json
 import time
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
 
 import boto3
 import pandas as pd
@@ -11,98 +14,194 @@ import yfinance as yf
 
 BUCKET = "stockterrain-datalake-2101b815"
 TICKERS_KEY = "config/tickers.csv"
+PRICES_PREFIX = "prices/"
+MARKER_KEY = "markers/scrape_complete.json"   # one upload per run starts processing
 BINANCE_URL = "https://data-api.binance.vision/api/v3/klines"
+LOOKBACK_DAYS = 10                    # days re-checked on every run
+HISTORY_START = date(2023, 2, 27)     # where history starts for new tickers
+COLUMNS = ["date", "ticker", "price", "source"]
 
+s3 = boto3.client('s3')
+
+
+# ---------- S3 ----------
 
 def load_tickers():
-    """Ticker list from S3: ticker, name, asset_class, source, source_symbol."""
-    body = boto3.client('s3').get_object(Bucket=BUCKET, Key=TICKERS_KEY)['Body'].read()
+    body = s3.get_object(Bucket=BUCKET, Key=TICKERS_KEY)['Body'].read()
     return list(csv.DictReader(io.StringIO(body.decode('utf-8'))))
 
 
-def binance_close(symbol, day, retries=3):
-    """Daily close (UTC day) for a Binance symbol, or None."""
-    start = int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp() * 1000)
-    url = f"{BINANCE_URL}?symbol={symbol}&interval=1d&startTime={start}&limit=1"
-    for attempt in range(retries):
-        try:
-            with urllib.request.urlopen(url, timeout=10) as r:
-                rows = json.load(r)
-            if rows and rows[0][0] == start:
-                return float(rows[0][4])
-            return None
-        except Exception as e:
-            print(f"Binance {symbol} attempt {attempt + 1} failed: {e}")
-            time.sleep(2 ** attempt)
-    return None
+def price_key(day):
+    return f"{PRICES_PREFIX}prices_{day.isoformat()}.csv"
 
 
-def yfinance_closes(symbols, day):
-    """{symbol: close} for the given day from yfinance; missing symbols are left out."""
-    if not symbols:
+def read_day(day):
+    """Stored prices for one day as {ticker: (price, source)}; empty if no file."""
+    try:
+        body = s3.get_object(Bucket=BUCKET, Key=price_key(day))['Body'].read()
+    except s3.exceptions.NoSuchKey:
         return {}
-    data = yf.download(symbols, start=day - timedelta(days=7), end=day + timedelta(days=1),
-                       interval="1d", progress=False)['Close']
-    if isinstance(data, pd.Series):
-        data = data.to_frame(symbols[0])
-    data.index = pd.to_datetime(data.index).normalize()
-    row = data.reindex([pd.Timestamp(day)]).iloc[0]
-    return {s: float(v) for s, v in row.items() if pd.notna(v)}
+    df = pd.read_csv(io.BytesIO(body))
+    return {r.ticker: (float(r.price), r.source) for r in df.itertuples()}
 
 
-def build_rows(day, tickers):
-    """One row per ticker: date, ticker, price, source."""
-    prices = {}  # ticker -> (price, source)
+def read_days(days):
+    with ThreadPoolExecutor(max_workers=32) as pool:
+        return dict(zip(days, pool.map(read_day, days)))
 
+
+def write_day(day, prices):
+    rows = [{"date": day.isoformat(), "ticker": t, "price": p, "source": s}
+            for t, (p, s) in sorted(prices.items())]
+    body = pd.DataFrame(rows, columns=COLUMNS).to_csv(index=False)
+    s3.put_object(Bucket=BUCKET, Key=price_key(day), Body=body.encode('utf-8'))
+
+
+# ---------- Sources ----------
+
+def binance_closes(symbol, start, end, retries=3):
+    """{day: close} from Binance for start..end (UTC days)."""
+    out, t = {}, int(datetime(start.year, start.month, start.day, tzinfo=timezone.utc).timestamp() * 1000)
+    while True:
+        url = f"{BINANCE_URL}?symbol={symbol}&interval=1d&startTime={t}&limit=1000"
+        for attempt in range(retries):
+            try:
+                with urllib.request.urlopen(url, timeout=10) as r:
+                    rows = json.load(r)
+                break
+            except Exception as e:
+                print(f"Binance {symbol} attempt {attempt + 1} failed: {e}")
+                time.sleep(2 ** attempt)
+        else:
+            return out
+        for k in rows:
+            day = datetime.fromtimestamp(k[0] / 1000, tz=timezone.utc).date()
+            if day <= end:
+                out[day] = float(k[4])
+        if len(rows) < 1000 or not rows or day >= end:
+            return out
+        t = rows[-1][0] + 1
+
+
+def yahoo_closes(symbols, start, end, retries=3):
+    """{symbol: {day: close}} from yfinance for start..end; retries symbols that come back empty."""
+    out, todo = {}, list(symbols)
+    for attempt in range(retries):
+        if not todo:
+            break
+        try:
+            data = yf.download(todo, start=start, end=end + timedelta(days=1),
+                               interval="1d", progress=False)['Close']
+            if isinstance(data, pd.Series):
+                data = data.to_frame(todo[0])
+            data.index = pd.to_datetime(data.index).normalize()
+            for s in data.columns:
+                series = data[s].dropna()
+                if len(series):
+                    out[s] = {d.date(): float(v) for d, v in series.items() if d.date() <= end}
+        except Exception as e:
+            print(f"Yahoo attempt {attempt + 1} failed: {e}")
+        todo = [s for s in todo if s not in out]
+        if todo:
+            print(f"Yahoo empty for {todo}, retrying")
+            time.sleep(2 ** attempt)
+    return out
+
+
+def fetch(tickers, start, end):
+    """{ticker: {day: (price, source)}}; Binance first, Yahoo as fallback."""
+    result = {}
     for t in tickers:
         if t['source'] == 'binance':
-            price = binance_close(t['source_symbol'], day)
-            if price is not None:
-                prices[t['ticker']] = (price, 'binance')
+            closes = binance_closes(t['source_symbol'], start, end)
+            if closes:
+                result[t['ticker']] = {d: (p, 'binance') for d, p in closes.items()}
 
-    # Yahoo tickers, plus any Binance ticker that failed (fallback by its Yahoo symbol)
-    yahoo = {}
+    yahoo = {}  # yahoo symbol -> ticker
     for t in tickers:
-        if t['ticker'] in prices:
+        if t['ticker'] in result:
             continue
         if t['source'] == 'binance':
-            print(f"Binance missing {t['ticker']}, falling back to yfinance")
+            print(f"Binance empty for {t['ticker']}, falling back to Yahoo")
             yahoo[t['ticker']] = t['ticker']
         else:
             yahoo[t['source_symbol']] = t['ticker']
-    for symbol, price in yfinance_closes(list(yahoo), day).items():
-        prices[yahoo[symbol]] = (price, 'yahoo')
-
-    rows = [{"date": day.strftime('%Y-%m-%d'), "ticker": t, "price": p, "source": s}
-            for t, (p, s) in sorted(prices.items())]
-    return pd.DataFrame(rows, columns=["date", "ticker", "price", "source"])
+    for symbol, closes in yahoo_closes(list(yahoo), start, end).items():
+        result[yahoo[symbol]] = {d: (p, 'yahoo') for d, p in closes.items()}
+    return result
 
 
-def upload(day, df):
-    filename = f"prices_{day.strftime('%Y-%m-%d')}.csv"
-    local_path = f"/tmp/{filename}"
-    df.to_csv(local_path, index=False)
-    boto3.client('s3').upload_file(local_path, BUCKET, f"prices/{filename}")
-    print(f"Uploaded {filename}")
+# ---------- Repair ----------
+
+def same(a, b):
+    return abs(a - b) <= 1e-9 * max(abs(a), abs(b), 1)
 
 
-def sync_data(day=None):
-    day = day or (datetime.now(timezone.utc) - timedelta(days=1)).date()
-    df = build_rows(day, load_tickers())
-    print(df.to_string())
-    upload(day, df)
+def merge(stored, fetched, start, end):
+    """Days whose content changes: missing prices are filled, revised prices updated."""
+    changed = {}
+    for day in pd.date_range(start, end).date:
+        current = dict(stored.get(day, {}))
+        updated = dict(current)
+        for ticker, closes in fetched.items():
+            if day in closes:
+                new_price, src = closes[day]
+                old = current.get(ticker)
+                if old is None or not same(old[0], new_price):
+                    updated[ticker] = (new_price, src)
+        if updated and updated != current:
+            changed[day] = updated
+    return changed
+
+
+def sync_data(end=None):
+    end = end or (datetime.now(timezone.utc) - timedelta(days=1)).date()
+    start = end - timedelta(days=LOOKBACK_DAYS - 1)
+    tickers = load_tickers()
+
+    recent = read_days(list(pd.date_range(start, end).date))
+    seen = {t for prices in recent.values() for t in prices}
+    new = [t for t in tickers if t['ticker'] not in seen]
+    known = [t for t in tickers if t['ticker'] in seen]
+
+    changed = merge(recent, fetch(known, start, end), start, end)
+
+    if new:
+        # New tickers (or ones missing for the whole lookback): load full history
+        print(f"Loading history for {[t['ticker'] for t in new]}")
+        days = list(pd.date_range(HISTORY_START, end).date)
+        stored = read_days(days)
+        for day, prices in changed.items():   # keep repairs from above
+            stored[day] = prices
+        changed.update(merge(stored, fetch(new, HISTORY_START, end), HISTORY_START, end))
+
+    with ThreadPoolExecutor(max_workers=32) as pool:
+        list(pool.map(lambda kv: write_day(*kv), changed.items()))
+    print(f"Wrote {len(changed)} day(s): {sorted(d.isoformat() for d in changed)[-15:]}")
+
+    missing = [t['ticker'] for t in tickers if t['ticker'] not in recent.get(end, {})
+               and t['ticker'] not in changed.get(end, {})]
+    if missing:
+        print(f"No price for {end} (market closed or still missing): {missing}")
+
+    s3.put_object(Bucket=BUCKET, Key=MARKER_KEY, Body=json.dumps({
+        "run_at": datetime.now(timezone.utc).isoformat(),
+        "end_date": end.isoformat(),
+        "days_written": len(changed),
+    }).encode('utf-8'))
+    return len(changed)
 
 
 def lambda_handler(event, context):
     try:
-        sync_data()
-        return {"statusCode": 200, "body": "Success"}
+        written = sync_data()
+        return {"statusCode": 200, "body": f"Success, {written} day(s) written"}
     except Exception as e:
         print(f"Error: {str(e)}")
         return {"statusCode": 500, "body": str(e)}
 
 
 if __name__ == "__main__":
-    # Manual backfill of a single day, e.g. python scraper.py 2026-03-16
+    # Manual run, optionally ending on a given day, e.g. python scraper.py 2026-12-03
     import sys
-    sync_data(datetime.strptime(sys.argv[1], "%Y-%m-%d").date())
+    sync_data(datetime.strptime(sys.argv[1], "%Y-%m-%d").date() if len(sys.argv) > 1 else None)
