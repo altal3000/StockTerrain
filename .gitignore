@@ -22,3 +22,4 @@ logs/
 *.csv
 .DS_Store
 .DS_Store
+!dbt_analytics/seeds/*.csv

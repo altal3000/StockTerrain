@@ -1,0 +1,10 @@
+ticker,name,asset_class,source,source_symbol
+BTC-USD,BTC,Crypto,binance,BTCUSDT
+ETH-USD,ETH,Crypto,binance,ETHUSDT
+SOL-USD,Solana,Crypto,binance,SOLUSDT
+GC=F,Gold,Commodity,yahoo,GC=F
+SI=F,Silver,Commodity,yahoo,SI=F
+HG=F,Copper,Commodity,yahoo,HG=F
+^GSPC,S&P 500,Equity Index,yahoo,^GSPC
+^NDX,Nasdaq 100,Equity Index,yahoo,^NDX
+^FTSE,FTSE 100,Equity Index,yahoo,^FTSE
