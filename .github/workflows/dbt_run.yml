@@ -31,7 +31,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install dbt-athena-community
+          pip install dbt-athena-community boto3 pandas
 
       - name: Run dbt
         env:
@@ -42,6 +42,10 @@ jobs:
           dbt deps --profiles-dir .
           dbt seed --profiles-dir .
           dbt run --profiles-dir .
+
+      - name: Export serving files for the website
+        run: |
+          python export/export.py
 
       - name: Trigger Vercel deploy
         run: |
