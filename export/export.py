@@ -68,7 +68,8 @@ def main():
     for a in overview.itertuples():
         h = history[history["name"] == a.name]
         meta = {"slug": a.slug, "name": a.name, "symbol": a.symbol,
-                "asset_class": a.asset_class, "last_date": a.last_date}
+                "asset_class": a.asset_class, "region": a.region,
+                "currency": None if pd.isna(a.currency) else a.currency, "last_date": a.last_date}
 
         put_json(f"assets/{a.slug}.json", {
             **meta,
@@ -87,6 +88,15 @@ def main():
         })
 
     put_json("overview.json", {"generated_at": generated_at, "assets": assets})
+
+    # Remove files of assets that were renamed or dropped from the ticker list
+    keep = {f"{PREFIX}assets/{a['slug']}.json" for a in assets}
+    stale = [o["Key"] for o in s3.list_objects_v2(Bucket=BUCKET, Prefix=f"{PREFIX}assets/").get("Contents", [])
+             if o["Key"] not in keep]
+    for key in stale:
+        s3.delete_object(Bucket=BUCKET, Key=key)
+    if stale:
+        print(f"Removed {len(stale)} stale file(s): {stale}")
     print(f"Exported overview.json and {len(assets)} asset files to s3://{BUCKET}/{PREFIX}")
 
 

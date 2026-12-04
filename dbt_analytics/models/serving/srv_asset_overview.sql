@@ -3,6 +3,8 @@ select
     t.ticker as symbol,
     t.name,
     t.asset_class,
+    t.currency,
+    t.region,
     trim(both '-' from regexp_replace(replace(lower(t.name), '&', ''), '[^a-z0-9]+', '-')) as slug,
     f.observation_date as last_date,
     f.price,

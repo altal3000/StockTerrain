@@ -3,5 +3,7 @@ select
     name as ticker,
     asset_class,
     ticker as symbol,
-    source
+    source,
+    currency,
+    region
 from {{ ref('tickers') }}
