@@ -67,15 +67,28 @@ def build_row(day):
         for col, value in yfinance_closes(missing, day).items():
             row[col] = value
 
-    return pd.DataFrame([row], index=pd.Index([pd.Timestamp(day)], name="Date"))
+    df = pd.DataFrame([row], index=pd.Index([pd.Timestamp(day)], name="Date"))
+    df.attrs["from_yahoo"] = missing  # crypto that fell back to yfinance
+    return df
+
+
+def to_long(day, df):
+    """One row per ticker: date, ticker, price, source."""
+    row = df.iloc[0]
+    rows = [
+        {"date": day.strftime('%Y-%m-%d'), "ticker": t, "price": row[t],
+         "source": "binance" if t in BINANCE_TICKERS and t not in df.attrs.get("from_yahoo", []) else "yahoo"}
+        for t in COLUMNS if pd.notna(row[t])
+    ]
+    return pd.DataFrame(rows, columns=["date", "ticker", "price", "source"])
 
 
 def upload(day, df):
     date_str = day.strftime('%Y-%m-%d')
-    filename = f"market_data_{date_str}.csv"
+    filename = f"prices_{date_str}.csv"
     local_path = f"/tmp/{filename}"
-    df.to_csv(local_path, date_format='%Y-%m-%d')
-    boto3.client('s3').upload_file(local_path, BUCKET, f"raw/daily/{filename}")
+    to_long(day, df).to_csv(local_path, index=False)
+    boto3.client('s3').upload_file(local_path, BUCKET, f"prices/{filename}")
     print(f"Uploaded {filename}")
 
 

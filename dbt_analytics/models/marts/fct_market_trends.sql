@@ -1,26 +1,6 @@
-with base as (
-    select * from {{ ref('stg_stock_prices') }}
-),
-
--- Unpivot columns into rows
-unpivoted as (
-    select observation_date, 'BTC' as ticker, btc_usd as price from base union all
-    select observation_date, 'ETH', eth_usd from base union all
-    select observation_date, 'Gold', gold from base union all
-    select observation_date, 'Copper', copper from base union all
-    select observation_date, 'Silver', silver from base union all
-    select observation_date, 'Solana', solana from base union all
-    select observation_date, 'FTSE 100', ftse_100 from base union all
-    select observation_date, 'S&P 500', sp_500 from base union all
-    select observation_date, 'Nasdaq 100', nasdaq_100 from base
-),
-
--- Remove weekend NULL rows for non-crypto
-filtered as (
-    select *
-    from unpivoted
-    where price is not null
-       or ticker in ('BTC','ETH','Solana')
+with filtered as (
+    select observation_date, ticker, price
+    from {{ ref('stg_stock_prices') }}
 ),
 
 -- Precompute daily returns
