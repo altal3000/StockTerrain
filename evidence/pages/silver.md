@@ -33,8 +33,8 @@ select
     observation_date,
     daily_change
 from stockterrain.silver_data
+where observation_date > (select max(observation_date) from stockterrain.silver_data) - interval '1 month'
 order by observation_date desc
-limit 30
 ```
 
 ```sql silver_year
@@ -44,8 +44,8 @@ select
     mavg_50,
     mavg_200
 from stockterrain.silver_data
+where observation_date > (select max(observation_date) from stockterrain.silver_data) - interval '1 year'
 order by observation_date desc
-limit 365
 ```
 
 <a href="/" style="font-size: 0.9rem; color: #6b7280; text-decoration: none;">← Back</a>

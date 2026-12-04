@@ -30,8 +30,8 @@ select
     observation_date,
     daily_change
 from stockterrain.btc_data
+where observation_date > (select max(observation_date) from stockterrain.btc_data) - interval '1 month'
 order by observation_date desc
-limit 30
 ```
 ```sql btc_year
 select
@@ -40,8 +40,8 @@ select
     mavg_50,
     mavg_200
 from stockterrain.btc_data
+where observation_date > (select max(observation_date) from stockterrain.btc_data) - interval '1 year'
 order by observation_date desc
-limit 365
 ```
 
 <a href="/" style="font-size: 0.9rem; color: #6b7280; text-decoration: none;">← Back</a>
