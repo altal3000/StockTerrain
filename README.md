@@ -11,7 +11,7 @@ Data transformations and financial metrics are built with dbt and executed via G
 *End-to-end pipeline from data ingestion to dashboards.*
 
 ## Evidence Dashboard
-Interactive public dashboard built with Evidence.dev, deployed on Netlify.  
+Interactive public dashboard built with Evidence.dev, deployed on Vercel.  
 🔗 **[stockterrain.vercel.app](https://stockterrain.vercel.app/)**
 
 ![Evidence Main Dashboard](images/StockTerrain-Evidence-Main.png)

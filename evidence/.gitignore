@@ -11,3 +11,4 @@ static/data
 .evidence/
 node_modules/
 sources/needful_things/needful_things.duckdb
+.vercel
