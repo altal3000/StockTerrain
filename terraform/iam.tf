@@ -74,9 +74,11 @@ resource "aws_iam_role" "athena_dbt_role" {
         Action = "sts:AssumeRoleWithWebIdentity",
         Effect = "Allow",
         Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
+        # Only workflows from the main branch of this repo
         Condition = {
-          StringLike = {
-            "token.actions.githubusercontent.com:sub": "repo:YOUR_GITHUB_USER/YOUR_REPO_NAME:*"
+          StringEquals = {
+            "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+            "token.actions.githubusercontent.com:sub" = "repo:altal3000/StockTerrain:ref:refs/heads/main"
           }
         }
       }
@@ -99,17 +101,33 @@ resource "aws_iam_role_policy" "athena_dbt_permissions" {
     Version = "2012-10-17"
     Statement = [
       {
-        Action   = ["athena:*", "s3:Get*", "s3:List*", "s3:PutObject"]
-        Effect   = "Allow"
-        Resource = ["*"] # Narrow this down later if desired
-      },
-      {
-        Action   = ["glue:GetDatabase", "glue:GetTable", "glue:GetPartitions"]
+        Action   = ["athena:*"]
         Effect   = "Allow"
         Resource = ["*"]
+      },
+      {
+        # Read raw data, write dbt tables and Athena results
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:ListBucket", "s3:GetBucketLocation"]
+        Effect   = "Allow"
+        Resource = [aws_s3_bucket.data_lake.arn, "${aws_s3_bucket.data_lake.arn}/*"]
+      },
+      {
+        # dbt creates and replaces tables in the Glue catalog
+        Action = ["glue:*"]
+        Effect = "Allow"
+        Resource = [
+          "arn:aws:glue:eu-central-1:${data.aws_caller_identity.current.account_id}:catalog",
+          "arn:aws:glue:eu-central-1:${data.aws_caller_identity.current.account_id}:database/*",
+          "arn:aws:glue:eu-central-1:${data.aws_caller_identity.current.account_id}:table/*",
+          "arn:aws:glue:eu-central-1:${data.aws_caller_identity.current.account_id}:tableVersion/*"
+        ]
       }
     ]
   })
+}
+
+output "dbt_role_arn" {
+  value = aws_iam_role.athena_dbt_role.arn
 }
 
 # 4. STEP FUNCTION & EVENTBRIDGE ORCHESTRATION
