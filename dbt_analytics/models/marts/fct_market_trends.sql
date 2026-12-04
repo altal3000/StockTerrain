@@ -1,5 +1,5 @@
 with filtered as (
-    select observation_date, ticker, price
+    select observation_date, ticker, asset_class, price
     from {{ ref('stg_stock_prices') }}
 ),
 
@@ -34,6 +34,7 @@ returns as (
     select
         observation_date,
         ticker,
+        asset_class,
         price,
         (price - lag(price) over (partition by ticker order by observation_date))
         / nullif(lag(price) over (partition by ticker order by observation_date),0) as daily_change,
@@ -72,7 +73,7 @@ final_metrics as (
                 partition by r.ticker
                 order by r.observation_date
                 rows between 29 preceding and current row
-            ) * sqrt(case when r.ticker in ('BTC', 'ETH', 'Solana') then 365 else 252 end)
+            ) * sqrt(case when r.asset_class = 'Crypto' then 365 else 252 end)
         end as vol_30d,
 
         -- year to date: vs last price of the previous year

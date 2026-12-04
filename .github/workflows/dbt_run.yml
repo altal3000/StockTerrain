@@ -40,6 +40,7 @@ jobs:
         run: |
           cd dbt_analytics
           dbt deps --profiles-dir .
+          dbt seed --profiles-dir .
           dbt run --profiles-dir .
 
       - name: Trigger Vercel deploy

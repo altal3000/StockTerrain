@@ -10,3 +10,10 @@ resource "aws_s3_bucket_notification" "bucket_notification" {
   bucket      = aws_s3_bucket.data_lake.id
   eventbridge = true
 }
+# Ticker list for the scraper (same file dbt uses as a seed)
+resource "aws_s3_object" "tickers" {
+  bucket = aws_s3_bucket.data_lake.id
+  key    = "config/tickers.csv"
+  source = "${path.module}/../dbt_analytics/seeds/tickers.csv"
+  etag   = filemd5("${path.module}/../dbt_analytics/seeds/tickers.csv")
+}
