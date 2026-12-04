@@ -19,11 +19,18 @@ resource "aws_iam_role_policy" "lambda_s3_write" {
   role = aws_iam_role.lambda_scraper_role.id
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Action   = ["s3:PutObject"]
-      Effect   = "Allow"
-      Resource = ["${aws_s3_bucket.data_lake.arn}/raw/*", "${aws_s3_bucket.data_lake.arn}/prices/*"]
-    }]
+    Statement = [
+      {
+        Action   = ["s3:PutObject"]
+        Effect   = "Allow"
+        Resource = ["${aws_s3_bucket.data_lake.arn}/raw/*", "${aws_s3_bucket.data_lake.arn}/prices/*"]
+      },
+      {
+        Action   = ["s3:GetObject"]
+        Effect   = "Allow"
+        Resource = "${aws_s3_bucket.data_lake.arn}/config/*"
+      }
+    ]
   })
 }
 
