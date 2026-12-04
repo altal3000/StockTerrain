@@ -5,4 +5,5 @@ sources:
     database: awsdatacatalog
     schema: stockterrain_db
     tables:
-      - name: raw
+      - name: raw      # old format, one column per asset (kept for rollback)
+      - name: prices   # one row per date and ticker

@@ -22,7 +22,7 @@ resource "aws_iam_role_policy" "lambda_s3_write" {
     Statement = [{
       Action   = ["s3:PutObject"]
       Effect   = "Allow"
-      Resource = "${aws_s3_bucket.data_lake.arn}/raw/*"
+      Resource = ["${aws_s3_bucket.data_lake.arn}/raw/*", "${aws_s3_bucket.data_lake.arn}/prices/*"]
     }]
   })
 }
