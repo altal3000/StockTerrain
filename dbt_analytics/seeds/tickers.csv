@@ -1,10 +1,35 @@
 ticker,name,asset_class,source,source_symbol
-BTC-USD,BTC,Crypto,binance,BTCUSDT
-ETH-USD,ETH,Crypto,binance,ETHUSDT
-SOL-USD,Solana,Crypto,binance,SOLUSDT
+^GSPC,S&P 500,Equity Index,yahoo,^GSPC
+^NDX,Nasdaq 100,Equity Index,yahoo,^NDX
+^DJI,Dow Jones,Equity Index,yahoo,^DJI
+^RUT,Russell 2000,Equity Index,yahoo,^RUT
+^FTSE,FTSE 100,Equity Index,yahoo,^FTSE
+^GDAXI,DAX,Equity Index,yahoo,^GDAXI
+^FCHI,CAC 40,Equity Index,yahoo,^FCHI
+^N225,Nikkei 225,Equity Index,yahoo,^N225
+^HSI,Hang Seng,Equity Index,yahoo,^HSI
+^NSEI,Nifty 50,Equity Index,yahoo,^NSEI
 GC=F,Gold,Commodity,yahoo,GC=F
 SI=F,Silver,Commodity,yahoo,SI=F
 HG=F,Copper,Commodity,yahoo,HG=F
-^GSPC,S&P 500,Equity Index,yahoo,^GSPC
-^NDX,Nasdaq 100,Equity Index,yahoo,^NDX
-^FTSE,FTSE 100,Equity Index,yahoo,^FTSE
+PL=F,Platinum,Commodity,yahoo,PL=F
+CL=F,WTI Oil,Commodity,yahoo,CL=F
+BZ=F,Brent Oil,Commodity,yahoo,BZ=F
+NG=F,Natural Gas,Commodity,yahoo,NG=F
+ZW=F,Wheat,Commodity,yahoo,ZW=F
+BTC-USD,BTC,Crypto,binance,BTCUSDT
+ETH-USD,ETH,Crypto,binance,ETHUSDT
+SOL-USD,Solana,Crypto,binance,SOLUSDT
+BNB-USD,BNB,Crypto,binance,BNBUSDT
+XRP-USD,XRP,Crypto,binance,XRPUSDT
+TLT,US Treasuries 20Y+,Bond,yahoo,TLT
+IEF,US Treasuries 7-10Y,Bond,yahoo,IEF
+LQD,Corporate Bonds,Bond,yahoo,LQD
+HYG,High-Yield Bonds,Bond,yahoo,HYG
+AAPL,Apple,Stock,yahoo,AAPL
+MSFT,Microsoft,Stock,yahoo,MSFT
+NVDA,Nvidia,Stock,yahoo,NVDA
+AMZN,Amazon,Stock,yahoo,AMZN
+GOOGL,Alphabet,Stock,yahoo,GOOGL
+META,Meta,Stock,yahoo,META
+TSLA,Tesla,Stock,yahoo,TSLA

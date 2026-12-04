@@ -91,7 +91,7 @@ def yahoo_closes(symbols, start, end, retries=3):
             break
         try:
             data = yf.download(todo, start=start, end=end + timedelta(days=1),
-                               interval="1d", progress=False)['Close']
+                               interval="1d", progress=False, auto_adjust=False)['Close']
             if isinstance(data, pd.Series):
                 data = data.to_frame(todo[0])
             data.index = pd.to_datetime(data.index).normalize()
