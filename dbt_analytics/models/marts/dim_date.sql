@@ -1,11 +1,13 @@
-with date_series as (
-    select 
-        date_add('day', seq - 1, date '2024-01-01') as observation_date
-    from (
-        select row_number() over () as seq 
-        from {{ ref('fct_market_trends') }}
-    )
-    where seq <= 1500
+-- One row per calendar day, covering the full range of the data
+with bounds as (
+    select min(observation_date) as first_date, max(observation_date) as last_date
+    from {{ ref('fct_market_trends') }}
+),
+
+date_series as (
+    select d as observation_date
+    from bounds
+    cross join unnest(sequence(first_date, last_date, interval '1' day)) as t(d)
 )
 
 select
