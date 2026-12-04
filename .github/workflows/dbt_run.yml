@@ -1,8 +1,6 @@
 name: dbt_run
 
 on:
-  schedule:
-    - cron: '0 9 * * *'   # daily, 1 hour after the scraper Lambda (08:00 UTC)
   push:
     branches:
       - main
@@ -11,7 +9,6 @@ on:
 permissions:
   id-token: write   # OIDC login to AWS
   contents: read
-  actions: write    # keep the schedule from being auto-disabled
 
 jobs:
   dbt-run:
@@ -48,11 +45,3 @@ jobs:
       - name: Trigger Vercel deploy
         run: |
           curl -X POST ${{ secrets.VERCEL_DEPLOY_HOOK }}
-
-      # GitHub disables scheduled workflows after 60 days without repo activity;
-      # re-enabling on every run keeps the schedule alive.
-      - name: Keep schedule alive
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/dbt_run.yml/enable"
