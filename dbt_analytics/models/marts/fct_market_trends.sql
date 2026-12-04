@@ -63,11 +63,34 @@ final_metrics as (
         r.daily_change,
         (r.price - m.price) / nullif(m.price, 0) as mom,
         (r.price - y.price) / nullif(y.price, 0) as yoy,
+        -- yearly volatility: crypto trades 365 days a year, other assets ~252
         stddev_samp(r.daily_return) over (
             partition by r.ticker
             order by r.observation_date
             rows between 29 preceding and current row
-        ) as vol_30d,
+        ) * sqrt(case when r.ticker in ('BTC', 'ETH', 'Solana') then 365 else 252 end) as vol_30d,
+
+        -- year to date: vs last price of the previous year
+        (r.price - ytd.price) / nullif(ytd.price, 0) as ytd,
+
+        -- drawdown: how far below the highest price so far
+        r.price / max(r.price) over (
+            partition by r.ticker
+            order by r.observation_date
+            rows between unbounded preceding and current row
+        ) - 1 as drawdown,
+
+        -- 52-week high and low (past 365 calendar days)
+        max(r.price) over (
+            partition by r.ticker
+            order by r.observation_date
+            range between interval '364' day preceding and current row
+        ) as high_52w,
+        min(r.price) over (
+            partition by r.ticker
+            order by r.observation_date
+            range between interval '364' day preceding and current row
+        ) as low_52w,
         r.mavg_50,
         r.mavg_200
     from returns r
@@ -75,6 +98,16 @@ final_metrics as (
         on m.ticker = r.ticker and m.cal_date = date_add('month', -1, r.observation_date)
     left join filled y
         on y.ticker = r.ticker and y.cal_date = date_add('year', -1, r.observation_date)
+    left join filled ytd
+        on ytd.ticker = r.ticker and ytd.cal_date = date_add('day', -1, date_trunc('year', r.observation_date))
+),
+
+with_distance as (
+    select
+        *,
+        price / nullif(high_52w, 0) - 1 as pct_from_high_52w,
+        price / nullif(low_52w, 0) - 1 as pct_from_low_52w
+    from final_metrics
 ),
 -- Add is_latest, is_previous
 final as (
@@ -82,7 +115,7 @@ final as (
         *,
         observation_date = max(observation_date) over (partition by ticker) as is_latest,
         row_number() over (partition by ticker order by observation_date desc) = 2 as is_previous
-    from final_metrics
+    from with_distance
 )
 
 select * from final
