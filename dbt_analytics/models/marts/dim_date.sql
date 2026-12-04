@@ -5,7 +5,7 @@ with bounds as (
 ),
 
 date_series as (
-    select d as observation_date
+    select cast(d as date) as observation_date
     from bounds
     cross join unnest(sequence(first_date, last_date, interval '1' day)) as t(d)
 )
