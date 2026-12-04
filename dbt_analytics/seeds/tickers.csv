@@ -1,35 +1,44 @@
-ticker,name,asset_class,source,source_symbol
-^GSPC,S&P 500,Equity Index,yahoo,^GSPC
-^NDX,Nasdaq 100,Equity Index,yahoo,^NDX
-^DJI,Dow Jones,Equity Index,yahoo,^DJI
-^RUT,Russell 2000,Equity Index,yahoo,^RUT
-^FTSE,FTSE 100,Equity Index,yahoo,^FTSE
-^GDAXI,DAX,Equity Index,yahoo,^GDAXI
-^FCHI,CAC 40,Equity Index,yahoo,^FCHI
-^N225,Nikkei 225,Equity Index,yahoo,^N225
-^HSI,Hang Seng,Equity Index,yahoo,^HSI
-^NSEI,Nifty 50,Equity Index,yahoo,^NSEI
-GC=F,Gold,Commodity,yahoo,GC=F
-SI=F,Silver,Commodity,yahoo,SI=F
-HG=F,Copper,Commodity,yahoo,HG=F
-PL=F,Platinum,Commodity,yahoo,PL=F
-CL=F,WTI Oil,Commodity,yahoo,CL=F
-BZ=F,Brent Oil,Commodity,yahoo,BZ=F
-NG=F,Natural Gas,Commodity,yahoo,NG=F
-ZW=F,Wheat,Commodity,yahoo,ZW=F
-BTC-USD,BTC,Crypto,binance,BTCUSDT
-ETH-USD,ETH,Crypto,binance,ETHUSDT
-SOL-USD,Solana,Crypto,binance,SOLUSDT
-BNB-USD,BNB,Crypto,binance,BNBUSDT
-XRP-USD,XRP,Crypto,binance,XRPUSDT
-TLT,US Treasuries 20Y+,Bond,yahoo,TLT
-IEF,US Treasuries 7-10Y,Bond,yahoo,IEF
-LQD,Corporate Bonds,Bond,yahoo,LQD
-HYG,High-Yield Bonds,Bond,yahoo,HYG
-AAPL,Apple,Stock,yahoo,AAPL
-MSFT,Microsoft,Stock,yahoo,MSFT
-NVDA,Nvidia,Stock,yahoo,NVDA
-AMZN,Amazon,Stock,yahoo,AMZN
-GOOGL,Alphabet,Stock,yahoo,GOOGL
-META,Meta,Stock,yahoo,META
-TSLA,Tesla,Stock,yahoo,TSLA
+ticker,name,asset_class,source,source_symbol,currency,region
+^GSPC,S&P 500,Equity Index,yahoo,^GSPC,,Americas
+^NDX,Nasdaq 100,Equity Index,yahoo,^NDX,,Americas
+^DJI,Dow Jones,Equity Index,yahoo,^DJI,,Americas
+^RUT,Russell 2000,Equity Index,yahoo,^RUT,,Americas
+^FTSE,FTSE 100,Equity Index,yahoo,^FTSE,,Europe
+^GDAXI,DAX,Equity Index,yahoo,^GDAXI,,Europe
+^FCHI,CAC 40,Equity Index,yahoo,^FCHI,,Europe
+^N225,Nikkei 225,Equity Index,yahoo,^N225,,Asia-Pacific
+^HSI,Hang Seng,Equity Index,yahoo,^HSI,,Asia-Pacific
+^NSEI,Nifty 50,Equity Index,yahoo,^NSEI,,Asia-Pacific
+GC=F,Gold,Commodity,yahoo,GC=F,USD,Global
+SI=F,Silver,Commodity,yahoo,SI=F,USD,Global
+HG=F,Copper,Commodity,yahoo,HG=F,USD,Global
+PL=F,Platinum,Commodity,yahoo,PL=F,USD,Global
+CL=F,WTI Oil,Commodity,yahoo,CL=F,USD,Global
+BZ=F,Brent Oil,Commodity,yahoo,BZ=F,USD,Global
+NG=F,Natural Gas,Commodity,yahoo,NG=F,USD,Global
+ZW=F,Wheat,Commodity,yahoo,ZW=F,USc,Global
+BTC-USD,BTC,Crypto,binance,BTCUSDT,USD,Global
+ETH-USD,ETH,Crypto,binance,ETHUSDT,USD,Global
+SOL-USD,Solana,Crypto,binance,SOLUSDT,USD,Global
+BNB-USD,BNB,Crypto,binance,BNBUSDT,USD,Global
+XRP-USD,XRP,Crypto,binance,XRPUSDT,USD,Global
+TLT,US Treasuries 20Y+,Bond,yahoo,TLT,USD,Americas
+IEF,US Treasuries 7-10Y,Bond,yahoo,IEF,USD,Americas
+LQD,US Corporate Bonds,Bond,yahoo,LQD,USD,Americas
+HYG,US High-Yield Bonds,Bond,yahoo,HYG,USD,Americas
+BNDX,International Government Bonds,Bond,yahoo,BNDX,USD,Global
+EMB,Emerging Market Bonds,Bond,yahoo,EMB,USD,Global
+AAPL,Apple,Stock,yahoo,AAPL,USD,Americas
+MSFT,Microsoft,Stock,yahoo,MSFT,USD,Americas
+NVDA,Nvidia,Stock,yahoo,NVDA,USD,Americas
+AMZN,Amazon,Stock,yahoo,AMZN,USD,Americas
+GOOGL,Alphabet,Stock,yahoo,GOOGL,USD,Americas
+META,Meta,Stock,yahoo,META,USD,Americas
+TSLA,Tesla,Stock,yahoo,TSLA,USD,Americas
+ASML.AS,ASML,Stock,yahoo,ASML.AS,EUR,Europe
+MC.PA,LVMH,Stock,yahoo,MC.PA,EUR,Europe
+NOVO-B.CO,Novo Nordisk,Stock,yahoo,NOVO-B.CO,DKK,Europe
+2330.TW,TSMC,Stock,yahoo,2330.TW,TWD,Asia-Pacific
+005930.KS,Samsung,Stock,yahoo,005930.KS,KRW,Asia-Pacific
+0700.HK,Tencent,Stock,yahoo,0700.HK,HKD,Asia-Pacific
+7203.T,Toyota,Stock,yahoo,7203.T,JPY,Asia-Pacific

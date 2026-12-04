@@ -21,3 +21,10 @@ clean-targets:
 models:
   dbt_analytics:
     +materialized: table
+seeds:
+  dbt_analytics:
+    tickers:
+      # keep empty currency (index points) as text, not a missing number
+      +column_types:
+        currency: varchar
+        region: varchar
