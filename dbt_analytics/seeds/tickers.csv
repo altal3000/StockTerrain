@@ -44,6 +44,16 @@ LQD,US Corporate Bonds,Bond,yahoo,LQD,USD,Americas
 HYG,US High-Yield Bonds,Bond,yahoo,HYG,USD,Americas
 BNDX,International Government Bonds,Bond,yahoo,BNDX,USD,Global
 EMB,Emerging Market Bonds,Bond,yahoo,EMB,USD,Global
+DX-Y.NYB,US Dollar Index,Currency,yahoo,DX-Y.NYB,,Global
+EURUSD=X,EUR/USD,Currency,yahoo,EURUSD=X,,Europe
+GBPUSD=X,GBP/USD,Currency,yahoo,GBPUSD=X,,Europe
+CHF=X,USD/CHF,Currency,yahoo,CHF=X,,Europe
+JPY=X,USD/JPY,Currency,yahoo,JPY=X,,Asia-Pacific
+CNY=X,USD/CNY,Currency,yahoo,CNY=X,,Asia-Pacific
+INR=X,USD/INR,Currency,yahoo,INR=X,,Asia-Pacific
+AUDUSD=X,AUD/USD,Currency,yahoo,AUDUSD=X,,Asia-Pacific
+CAD=X,USD/CAD,Currency,yahoo,CAD=X,,Americas
+BRL=X,USD/BRL,Currency,yahoo,BRL=X,,Americas
 AAPL,Apple,Stock,yahoo,AAPL,USD,Americas
 MSFT,Microsoft,Stock,yahoo,MSFT,USD,Americas
 NVDA,Nvidia,Stock,yahoo,NVDA,USD,Americas
