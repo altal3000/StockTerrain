@@ -1,43 +1,90 @@
-import yfinance as yf
+import json
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
 import boto3
 import pandas as pd
-from datetime import datetime, timedelta
+import yfinance as yf
 
-# Indices map
-INDICES = {
+BUCKET = "stockterrain-datalake-2101b815"
+
+# Stocks, indices, metals -> yfinance
+YF_TICKERS = {
     '^GSPC': 'S&P_500', '^NDX': 'Nasdaq_100', '^FTSE': 'FTSE_100',
-    'BTC-USD': 'Bitcoin', 'ETH-USD': 'Ethereum', 'SOL-USD': 'Solana',
     'GC=F': 'Gold', 'SI=F': 'Silver', 'HG=F': 'Copper'
 }
 
-def sync_data():
-    # 1. Fetch recent history (5d)
-    data = yf.download(list(INDICES.keys()), period="5d", interval="1d")
-    df = data['Close']
+# Crypto -> Binance (CSV column name -> Binance symbol)
+BINANCE_TICKERS = {'BTC-USD': 'BTCUSDT', 'ETH-USD': 'ETHUSDT', 'SOL-USD': 'SOLUSDT'}
+BINANCE_URL = "https://data-api.binance.vision/api/v3/klines"
 
-    # 2. Target the last full day
-    yesterday_date = (datetime.now() - timedelta(days=1)).date()
-    yesterday_ts = pd.Timestamp(yesterday_date)
-    print(df.index)
-    print(yesterday_ts)
-    
-    # 3. Force the row to exist for yesterday
-    df_yesterday = df.reindex([yesterday_ts])
+COLUMNS = ['BTC-USD', 'ETH-USD', 'GC=F', 'HG=F', 'SI=F', 'SOL-USD', '^FTSE', '^GSPC', '^NDX']
 
-    # 4. Prepare file metadata
-    date_str = yesterday_date.strftime('%Y-%m-%d')
+
+def binance_close(symbol, day, retries=3):
+    """Daily close (UTC day) for a Binance symbol, or None."""
+    start = int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp() * 1000)
+    url = f"{BINANCE_URL}?symbol={symbol}&interval=1d&startTime={start}&limit=1"
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(url, timeout=10) as r:
+                rows = json.load(r)
+            if rows and rows[0][0] == start:
+                return float(rows[0][4])
+            return None
+        except Exception as e:
+            print(f"Binance {symbol} attempt {attempt + 1} failed: {e}")
+            time.sleep(2 ** attempt)
+    return None
+
+
+def yfinance_closes(tickers, day):
+    """Closes for the given day from yfinance; missing tickers are NaN."""
+    data = yf.download(tickers, start=day - timedelta(days=7), end=day + timedelta(days=1),
+                       interval="1d", progress=False)['Close']
+    if isinstance(data, pd.Series):
+        data = data.to_frame(tickers[0])
+    data.index = pd.to_datetime(data.index).normalize()
+    return data.reindex([pd.Timestamp(day)]).iloc[0]
+
+
+def build_row(day):
+    row = pd.Series(index=COLUMNS, dtype="float64")
+
+    for col, value in yfinance_closes(list(YF_TICKERS), day).items():
+        row[col] = value
+
+    missing = []
+    for col, symbol in BINANCE_TICKERS.items():
+        row[col] = binance_close(symbol, day)
+        if row[col] is None or pd.isna(row[col]):
+            missing.append(col)
+
+    # Fallback: crypto from yfinance if Binance had nothing
+    if missing:
+        print(f"Binance missing {missing}, falling back to yfinance")
+        for col, value in yfinance_closes(missing, day).items():
+            row[col] = value
+
+    return pd.DataFrame([row], index=pd.Index([pd.Timestamp(day)], name="Date"))
+
+
+def upload(day, df):
+    date_str = day.strftime('%Y-%m-%d')
     filename = f"market_data_{date_str}.csv"
     local_path = f"/tmp/{filename}"
-    
-    # 5. Save to local Lambda storage
-    df_yesterday.to_csv(local_path, index_label="Date")
+    df.to_csv(local_path, date_format='%Y-%m-%d')
+    boto3.client('s3').upload_file(local_path, BUCKET, f"raw/daily/{filename}")
+    print(f"Uploaded {filename}")
 
-    # 6. Upload to S3
-    s3 = boto3.client('s3')
-    bucket_name = "stockterrain-datalake-2101b815" 
-    s3.upload_file(local_path, bucket_name, f"raw/daily/{filename}")
-    
-    print(f"Sync complete: {filename} uploaded to S3.")
+
+def sync_data(day=None):
+    day = day or (datetime.now(timezone.utc) - timedelta(days=1)).date()
+    df = build_row(day)
+    print(df.to_string())
+    upload(day, df)
+
 
 def lambda_handler(event, context):
     try:
@@ -47,24 +94,8 @@ def lambda_handler(event, context):
         print(f"Error: {str(e)}")
         return {"statusCode": 500, "body": str(e)}
 
-def backfill_date(target_date_str):
-    data = yf.download(list(INDICES.keys()), period="7d", interval="1d")
-    df = data['Close']
-    df.index = pd.to_datetime(df.index).normalize()
-    
-    target_ts = pd.Timestamp(target_date_str)
-    
-    if target_ts in df.index:
-        df_target = df.loc[[target_ts]]
-        filename = f"market_data_{target_date_str}.csv"
-        local_path = f"/tmp/{filename}"
-        df_target.to_csv(local_path, index_label="Date")
-        
-        s3 = boto3.client('s3')
-        s3.upload_file(local_path, "stockterrain-datalake-2101b815", f"raw/daily/{filename}")
-        print(f"Backfill complete: {filename}")
-    else:
-        print(f"No data found for {target_date_str}")
 
 if __name__ == "__main__":
-    backfill_date("2026-03-16")
+    # Manual backfill of a single day, e.g. python scraper.py 2026-03-16
+    import sys
+    sync_data(datetime.strptime(sys.argv[1], "%Y-%m-%d").date())
