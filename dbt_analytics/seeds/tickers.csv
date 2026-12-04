@@ -9,6 +9,22 @@ ticker,name,asset_class,source,source_symbol,currency,region
 ^N225,Nikkei 225,Equity Index,yahoo,^N225,,Asia-Pacific
 ^HSI,Hang Seng,Equity Index,yahoo,^HSI,,Asia-Pacific
 ^NSEI,Nifty 50,Equity Index,yahoo,^NSEI,,Asia-Pacific
+^GSPTSE,TSX Composite,Equity Index,yahoo,^GSPTSE,,Americas
+^BVSP,Bovespa,Equity Index,yahoo,^BVSP,,Americas
+^MXX,IPC Mexico,Equity Index,yahoo,^MXX,,Americas
+^STOXX50E,Euro Stoxx 50,Equity Index,yahoo,^STOXX50E,,Europe
+^STOXX,Stoxx Europe 600,Equity Index,yahoo,^STOXX,,Europe
+^SSMI,SMI,Equity Index,yahoo,^SSMI,,Europe
+^IBEX,IBEX 35,Equity Index,yahoo,^IBEX,,Europe
+FTSEMIB.MI,FTSE MIB,Equity Index,yahoo,FTSEMIB.MI,,Europe
+^AEX,AEX,Equity Index,yahoo,^AEX,,Europe
+000001.SS,Shanghai Composite,Equity Index,yahoo,000001.SS,,Asia-Pacific
+399001.SZ,Shenzhen Component,Equity Index,yahoo,399001.SZ,,Asia-Pacific
+^HSCE,Hang Seng China Enterprises,Equity Index,yahoo,^HSCE,,Asia-Pacific
+^KS11,KOSPI,Equity Index,yahoo,^KS11,,Asia-Pacific
+^TWII,TAIEX,Equity Index,yahoo,^TWII,,Asia-Pacific
+^AXJO,ASX 200,Equity Index,yahoo,^AXJO,,Asia-Pacific
+^J203.JO,JSE All Share,Equity Index,yahoo,^J203.JO,,Middle East & Africa
 GC=F,Gold,Commodity,yahoo,GC=F,USD,Global
 SI=F,Silver,Commodity,yahoo,SI=F,USD,Global
 HG=F,Copper,Commodity,yahoo,HG=F,USD,Global
@@ -41,4 +57,8 @@ NOVO-B.CO,Novo Nordisk,Stock,yahoo,NOVO-B.CO,DKK,Europe
 2330.TW,TSMC,Stock,yahoo,2330.TW,TWD,Asia-Pacific
 005930.KS,Samsung,Stock,yahoo,005930.KS,KRW,Asia-Pacific
 0700.HK,Tencent,Stock,yahoo,0700.HK,HKD,Asia-Pacific
+9988.HK,Alibaba,Stock,yahoo,9988.HK,HKD,Asia-Pacific
+1211.HK,BYD,Stock,yahoo,1211.HK,HKD,Asia-Pacific
+300750.SZ,CATL,Stock,yahoo,300750.SZ,CNY,Asia-Pacific
+600519.SS,Kweichow Moutai,Stock,yahoo,600519.SS,CNY,Asia-Pacific
 7203.T,Toyota,Stock,yahoo,7203.T,JPY,Asia-Pacific
