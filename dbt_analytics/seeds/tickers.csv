@@ -38,6 +38,10 @@ ETH-USD,ETH,Crypto,binance,ETHUSDT,USD,Global
 SOL-USD,Solana,Crypto,binance,SOLUSDT,USD,Global
 BNB-USD,BNB,Crypto,binance,BNBUSDT,USD,Global
 XRP-USD,XRP,Crypto,binance,XRPUSDT,USD,Global
+^IRX,US 3-Month Yield,Yield,yahoo,^IRX,,Americas
+^FVX,US 5-Year Yield,Yield,yahoo,^FVX,,Americas
+^TNX,US 10-Year Yield,Yield,yahoo,^TNX,,Americas
+^TYX,US 30-Year Yield,Yield,yahoo,^TYX,,Americas
 TLT,US Treasuries 20Y+,Bond,yahoo,TLT,USD,Americas
 IEF,US Treasuries 7-10Y,Bond,yahoo,IEF,USD,Americas
 LQD,US Corporate Bonds,Bond,yahoo,LQD,USD,Americas
