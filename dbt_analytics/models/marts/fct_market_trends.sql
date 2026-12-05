@@ -36,8 +36,8 @@ returns as (
         ticker,
         asset_class,
         price,
-        -- yields (already in %) change in percentage points; everything else in percent
-        case when asset_class = 'Yield'
+        -- yields and spreads (already in %) change in percentage points; everything else in percent
+        case when asset_class in ('Yield', 'Spread')
             then price - lag(price) over (partition by ticker order by observation_date)
             else (price - lag(price) over (partition by ticker order by observation_date))
                  / nullif(lag(price) over (partition by ticker order by observation_date),0)
@@ -58,7 +58,7 @@ returns as (
             rows between 199 preceding and current row
         ) as mavg_200,
 
-        case when asset_class = 'Yield'
+        case when asset_class in ('Yield', 'Spread')
             then price - lag(price) over (partition by ticker order by observation_date)
             else price / lag(price) over (partition by ticker order by observation_date) - 1
         end as daily_return
@@ -73,8 +73,8 @@ final_metrics as (
         r.asset_class,
         r.price,
         r.daily_change,
-        case when r.asset_class = 'Yield' then r.price - m.price else (r.price - m.price) / nullif(m.price, 0) end as mom,
-        case when r.asset_class = 'Yield' then r.price - y.price else (r.price - y.price) / nullif(y.price, 0) end as yoy,
+        case when r.asset_class in ('Yield', 'Spread') then r.price - m.price else (r.price - m.price) / nullif(m.price, 0) end as mom,
+        case when r.asset_class in ('Yield', 'Spread') then r.price - y.price else (r.price - y.price) / nullif(y.price, 0) end as yoy,
         -- yearly volatility: crypto trades 365 days a year, other assets ~252
         case when r.row_num > 30 then
             stddev_samp(r.daily_return) over (
@@ -85,10 +85,10 @@ final_metrics as (
         end as vol_30d,
 
         -- year to date: vs last price of the previous year
-        case when r.asset_class = 'Yield' then r.price - ytd.price else (r.price - ytd.price) / nullif(ytd.price, 0) end as ytd,
+        case when r.asset_class in ('Yield', 'Spread') then r.price - ytd.price else (r.price - ytd.price) / nullif(ytd.price, 0) end as ytd,
 
         -- drawdown: how far below the highest price so far (not meaningful for yields)
-        case when r.asset_class <> 'Yield' then
+        case when r.asset_class not in ('Yield', 'Spread') then
             r.price / max(r.price) over (
                 partition by r.ticker
                 order by r.observation_date
@@ -125,8 +125,8 @@ with_distance as (
         observation_date, ticker, price, daily_change, mom, yoy, vol_30d, ytd, drawdown,
         case when full_year then high_52w end as high_52w,
         case when full_year then low_52w end as low_52w,
-        case when full_year and asset_class <> 'Yield' then price / nullif(high_52w, 0) - 1 end as pct_from_high_52w,
-        case when full_year and asset_class <> 'Yield' then price / nullif(low_52w, 0) - 1 end as pct_from_low_52w,
+        case when full_year and asset_class not in ('Yield', 'Spread') then price / nullif(high_52w, 0) - 1 end as pct_from_high_52w,
+        case when full_year and asset_class not in ('Yield', 'Spread') then price / nullif(low_52w, 0) - 1 end as pct_from_low_52w,
         mavg_50,
         mavg_200
     from (
