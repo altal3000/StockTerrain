@@ -17,3 +17,19 @@ resource "aws_s3_object" "tickers" {
   source = "${path.module}/../dbt_analytics/seeds/tickers.csv"
   etag   = filemd5("${path.module}/../dbt_analytics/seeds/tickers.csv")
 }
+
+# Athena leaves a result file for every query; delete them after 7 days
+resource "aws_s3_bucket_lifecycle_configuration" "data_lake" {
+  bucket = aws_s3_bucket.data_lake.id
+
+  rule {
+    id     = "expire-athena-results"
+    status = "Enabled"
+    filter {
+      prefix = "athena_results/"
+    }
+    expiration {
+      days = 7
+    }
+  }
+}
