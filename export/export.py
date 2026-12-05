@@ -1,7 +1,7 @@
 """Export the serving layer to JSON files for the website.
 
 Writes to s3://<bucket>/serving/:
-  overview.json          all assets with latest metrics and a 30-day mini chart
+  overview.json          all assets with latest metrics and a one-month mini chart
   assets/<slug>.json     one file per asset with its full daily history
 """
 import io
@@ -17,7 +17,7 @@ import pandas as pd
 BUCKET = os.environ.get("DATA_BUCKET", "stockterrain-datalake-2101b815")
 RESULTS = f"s3://{BUCKET}/athena_results/"
 PREFIX = "serving/"
-SPARK_DAYS = 30
+SPARK_MONTHS = 1   # mini charts: the last calendar month, the same window for every asset
 
 athena = boto3.client("athena")
 s3 = boto3.client("s3")
@@ -44,6 +44,11 @@ def clean(value, digits=6):
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return None
     return round(float(value), digits)
+
+
+def spark_start(last_date):
+    """First day of the mini chart: one calendar month before the last close."""
+    return (pd.Timestamp(last_date) - pd.DateOffset(months=SPARK_MONTHS)).strftime("%Y-%m-%d")
 
 
 def put_json(key, data):
@@ -84,7 +89,7 @@ def main():
         assets.append({
             **meta,
             **{m: clean(getattr(a, m)) for m in metrics},
-            "spark": [clean(p) for p in h["price"].tail(SPARK_DAYS)],
+            "spark": [clean(p) for p in h.loc[h["observation_date"] >= spark_start(a.last_date), "price"]],
         })
 
     put_json("overview.json", {"generated_at": generated_at, "assets": assets})
