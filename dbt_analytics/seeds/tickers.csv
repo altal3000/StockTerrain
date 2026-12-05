@@ -49,9 +49,18 @@ UST5Y,US 5-Year Yield,Yield,treasury,5 Yr,,Americas
 UST10Y,US 10-Year Yield,Yield,treasury,10 Yr,,Americas
 UST30Y,US 30-Year Yield,Yield,treasury,30 Yr,,Americas
 US2S10S,US 2s10s Spread,Spread,derived,UST10Y-UST2Y,,Americas
+DE2Y,Germany 2-Year Yield,Yield,bundesbank,BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R02XX.R.A.A._Z._Z.A,,Europe
+DE5Y,Germany 5-Year Yield,Yield,bundesbank,BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R05XX.R.A.A._Z._Z.A,,Europe
 DE10Y,Germany 10-Year Yield,Yield,bundesbank,BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,,Europe
+DE30Y,Germany 30-Year Yield,Yield,bundesbank,BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R30XX.R.A.A._Z._Z.A,,Europe
+GB2Y,UK 2-Year Yield,Yield,boe_curve,2,,Europe
+GB5Y,UK 5-Year Yield,Yield,boe_curve,5,,Europe
 GB10Y,UK 10-Year Yield,Yield,boe,IUDMNZC,,Europe
+GB30Y,UK 30-Year Yield,Yield,boe_curve,30,,Europe
+JP2Y,Japan 2-Year Yield,Yield,mof,2Y,,Asia-Pacific
+JP5Y,Japan 5-Year Yield,Yield,mof,5Y,,Asia-Pacific
 JP10Y,Japan 10-Year Yield,Yield,mof,10Y,,Asia-Pacific
+JP30Y,Japan 30-Year Yield,Yield,mof,30Y,,Asia-Pacific
 TLT,US Treasuries 20Y+,Bond,yahoo,TLT,USD,Americas
 IEF,US Treasuries 7-10Y,Bond,yahoo,IEF,USD,Americas
 LQD,US Corporate Bonds,Bond,yahoo,LQD,USD,Americas

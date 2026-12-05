@@ -1,10 +1,14 @@
 """Daily scraper: checks the last few days for every ticker, repairs gaps,
 loads full history for new tickers, then signals once that processing can start."""
 import csv
+import functools
 import io
 import json
+import re
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
@@ -24,8 +28,11 @@ BOE_URL = ("https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolum
            "&Datefrom={start}&Dateto={end}&SeriesCodes={series}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N")
 MOF_HISTORY_URL = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv"
 MOF_CURRENT_URL = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv"
+# Bank of England full nominal curve (all maturities): this month, and the archive for history
+BOE_CURVE_LATEST_URL = "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip"
+BOE_CURVE_ARCHIVE_URL = "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip"
 HTTP_HEADERS = {"User-Agent": "Mozilla/5.0"}   # some official sites refuse requests without one
-OFFICIAL_SOURCES = ("treasury", "bundesbank", "boe", "mof")
+OFFICIAL_SOURCES = ("treasury", "bundesbank", "boe", "boe_curve", "mof")
 DERIVED = "derived"                   # computed in processing (e.g. a yield spread), nothing to fetch
 LOOKBACK_DAYS = 10                    # days re-checked on every run
 HISTORY_START = date(2023, 2, 27)     # where history starts for new tickers
@@ -120,16 +127,21 @@ def yahoo_closes(symbols, start, end, retries=3):
 
 # ---------- Official yield sources (central banks, treasuries) ----------
 
-def http_text(url, retries=3):
+def http_bytes(url, retries=3):
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers=HTTP_HEADERS)
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return r.read().decode("utf-8", "replace")
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
         except Exception as e:
             print(f"Download attempt {attempt + 1} failed for {url[:80]}: {e}")
             time.sleep(2 ** attempt)
     return None
+
+
+def http_text(url, retries=3):
+    data = http_bytes(url, retries)
+    return data.decode("utf-8", "replace") if data is not None else None
 
 
 def to_float(v):
@@ -207,8 +219,70 @@ def mof_closes(column, start, end):
     return out
 
 
+XLSX_NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+           "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
+
+
+def boe_spot_curve(xlsx_bytes, sheet="4. spot curve"):
+    """{day: {years: yield}} from a Bank of England yield curve workbook.
+    Reads the Excel file directly (it is a zip of XML), so no extra library is needed."""
+    z = zipfile.ZipFile(io.BytesIO(xlsx_bytes))
+    workbook = ET.fromstring(z.read("xl/workbook.xml"))
+    rid = next(s.get(f"{{{XLSX_NS['r']}}}id") for s in workbook.find("m:sheets", XLSX_NS) if s.get("name") == sheet)
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    target = next(r.get("Target") for r in rels if r.get("Id") == rid).lstrip("/")
+    maturities, out = None, {}
+    for _, row in ET.iterparse(z.open(target if target.startswith("xl/") else "xl/" + target)):
+        if row.tag != f"{{{XLSX_NS['m']}}}row":
+            continue
+        cells = {}
+        for c in row.findall("m:c", XLSX_NS):
+            v = c.find("m:v", XLSX_NS)
+            if v is not None and c.get("t") is None:   # numbers only; text cells are labels
+                cells[re.match(r"[A-Z]+", c.get("r")).group()] = float(v.text)
+        row.clear()
+        if maturities is None:   # header row of maturities: 0.5, 1.0, 1.5 ... years
+            if cells.get("B") == 0.5 and cells.get("C") == 1.0:
+                maturities = {col: v for col, v in cells.items() if col != "A"}
+            continue
+        if "A" in cells:         # data row: Excel date, then one yield per maturity
+            day = date(1899, 12, 30) + timedelta(days=int(cells["A"]))
+            out[day] = {maturities[col]: v for col, v in cells.items() if col in maturities}
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def boe_curves(archive_from_year=None):
+    """UK curves from the current-month file, plus archive files from a given year (downloaded once per run)."""
+    curves = {}
+    urls = [BOE_CURVE_LATEST_URL] + ([BOE_CURVE_ARCHIVE_URL] if archive_from_year else [])
+    for url in urls:
+        data = http_bytes(url)
+        if data is None:
+            continue
+        z = zipfile.ZipFile(io.BytesIO(data))
+        for name in z.namelist():
+            # nominal daily files only, e.g. "GLC Nominal daily data_2025 to present.xlsx"
+            if "Nominal daily" not in name:
+                continue
+            years = re.findall(r"(\d{4}|present)", name)
+            last_year = 9999 if not years or years[-1] == "present" else int(years[-1])
+            if archive_from_year and url == BOE_CURVE_ARCHIVE_URL and last_year < archive_from_year:
+                continue
+            curves.update(boe_spot_curve(z.read(name)))
+    return curves
+
+
+def boe_curve_closes(years, start, end):
+    """UK gilt yield for one maturity in years (e.g. '2', '30') from the Bank of England curve files."""
+    month_start = date.today().replace(day=1)
+    curves = boe_curves(start.year if start < month_start else None)
+    maturity = float(years)
+    return {d: c[maturity] for d, c in curves.items() if start <= d <= end and maturity in c}
+
+
 OFFICIAL_FETCHERS = {"treasury": treasury_closes, "bundesbank": bundesbank_closes,
-                     "boe": boe_closes, "mof": mof_closes}
+                     "boe": boe_closes, "boe_curve": boe_curve_closes, "mof": mof_closes}
 
 
 def fetch(tickers, start, end):
