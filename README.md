@@ -40,9 +40,9 @@ Daily closing values, used for educational, non-commercial purposes.
 | Stock indices, stocks, commodities, bond funds, exchange rates | Yahoo Finance (via the `yfinance` library) |
 | Cryptocurrencies | Binance public market data |
 | US Treasury yields (3M, 2Y, 5Y, 10Y, 30Y) | U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (public domain) |
-| Germany 10-year yield | Deutsche Bundesbank, term structure of interest rates on listed Federal securities |
-| UK 10-year yield | Bank of England, Statistical Interactive Database (series IUDMNZC) |
-| Japan 10-year yield | Ministry of Finance Japan, JGB interest rates |
+| Germany yields (2Y, 5Y, 10Y, 30Y) | Deutsche Bundesbank, term structure of interest rates on listed Federal securities |
+| UK yields (2Y, 5Y, 10Y, 30Y) | Bank of England: 10Y from the Statistical Interactive Database (series IUDMNZC); 2Y, 5Y, 30Y from the nominal government liability curve files |
+| Japan yields (2Y, 5Y, 10Y, 30Y) | Ministry of Finance Japan, JGB interest rates |
 
 The US 2s10s spread is calculated in the pipeline (10-year minus 2-year Treasury yield).
 
