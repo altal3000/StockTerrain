@@ -32,6 +32,20 @@ Interactive public dashboard built with Evidence.dev, deployed on Vercel.
 - 30-day rolling volatility  
 - 50-day and 200-day moving averages
 
+## Data Sources
+Daily closing values, used for educational, non-commercial purposes.
+
+| Data | Source |
+|---|---|
+| Stock indices, stocks, commodities, bond funds, exchange rates | Yahoo Finance (via the `yfinance` library) |
+| Cryptocurrencies | Binance public market data |
+| US Treasury yields (3M, 2Y, 5Y, 10Y, 30Y) | U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates (public domain) |
+| Germany 10-year yield | Deutsche Bundesbank, term structure of interest rates on listed Federal securities |
+| UK 10-year yield | Bank of England, Statistical Interactive Database (series IUDMNZC) |
+| Japan 10-year yield | Ministry of Finance Japan, JGB interest rates |
+
+The US 2s10s spread is calculated in the pipeline (10-year minus 2-year Treasury yield).
+
 ## Tools & Technologies
 - **AWS**: Lambda, S3, Glue, Athena, Step Functions  
 - **Terraform**: Infrastructure as code for AWS resources  
