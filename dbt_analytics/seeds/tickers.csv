@@ -42,10 +42,15 @@ XRP-USD,XRP,Crypto,binance,XRPUSDT,USD,Global
 DOGE-USD,Dogecoin,Crypto,binance,DOGEUSDT,USD,Global
 TRX-USD,TRON,Crypto,binance,TRXUSDT,USD,Global
 ADA-USD,Cardano,Crypto,binance,ADAUSDT,USD,Global
-^IRX,US 3-Month Yield,Yield,yahoo,^IRX,,Americas
-^FVX,US 5-Year Yield,Yield,yahoo,^FVX,,Americas
-^TNX,US 10-Year Yield,Yield,yahoo,^TNX,,Americas
-^TYX,US 30-Year Yield,Yield,yahoo,^TYX,,Americas
+UST3M,US 3-Month Yield,Yield,treasury,3 Mo,,Americas
+UST2Y,US 2-Year Yield,Yield,treasury,2 Yr,,Americas
+UST5Y,US 5-Year Yield,Yield,treasury,5 Yr,,Americas
+UST10Y,US 10-Year Yield,Yield,treasury,10 Yr,,Americas
+UST30Y,US 30-Year Yield,Yield,treasury,30 Yr,,Americas
+US2S10S,US 2s10s Spread,Spread,derived,UST10Y-UST2Y,,Americas
+DE10Y,Germany 10-Year Yield,Yield,bundesbank,BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A,,Europe
+GB10Y,UK 10-Year Yield,Yield,boe,IUDMNZC,,Europe
+JP10Y,Japan 10-Year Yield,Yield,mof,10Y,,Asia-Pacific
 TLT,US Treasuries 20Y+,Bond,yahoo,TLT,USD,Americas
 IEF,US Treasuries 7-10Y,Bond,yahoo,IEF,USD,Americas
 LQD,US Corporate Bonds,Bond,yahoo,LQD,USD,Americas

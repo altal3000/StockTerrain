@@ -17,6 +17,16 @@ TICKERS_KEY = "config/tickers.csv"
 PRICES_PREFIX = "prices/"
 MARKER_KEY = "markers/scrape_complete.json"   # one upload per run starts processing
 BINANCE_URL = "https://data-api.binance.vision/api/v3/klines"
+TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                "daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&_format=csv")
+BUNDESBANK_URL = "https://api.statistiken.bundesbank.de/rest/data/{series}?format=csv&lang=en&startPeriod={start}&endPeriod={end}"
+BOE_URL = ("https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes"
+           "&Datefrom={start}&Dateto={end}&SeriesCodes={series}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N")
+MOF_HISTORY_URL = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv"
+MOF_CURRENT_URL = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv"
+HTTP_HEADERS = {"User-Agent": "Mozilla/5.0"}   # some official sites refuse requests without one
+OFFICIAL_SOURCES = ("treasury", "bundesbank", "boe", "mof")
+DERIVED = "derived"                   # computed in processing (e.g. a yield spread), nothing to fetch
 LOOKBACK_DAYS = 10                    # days re-checked on every run
 HISTORY_START = date(2023, 2, 27)     # where history starts for new tickers
 COLUMNS = ["date", "ticker", "price", "source"]
@@ -108,9 +118,110 @@ def yahoo_closes(symbols, start, end, retries=3):
     return out
 
 
+# ---------- Official yield sources (central banks, treasuries) ----------
+
+def http_text(url, retries=3):
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=HTTP_HEADERS)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception as e:
+            print(f"Download attempt {attempt + 1} failed for {url[:80]}: {e}")
+            time.sleep(2 ** attempt)
+    return None
+
+
+def to_float(v):
+    try:
+        return float(v.strip().strip('"'))
+    except (ValueError, AttributeError):
+        return None   # empty, "-", "." = no value that day
+
+
+def treasury_closes(column, start, end):
+    """US Treasury daily par yield curve, one CSV per year; column e.g. '10 Yr'."""
+    out = {}
+    for year in range(start.year, end.year + 1):
+        text = http_text(TREASURY_URL.format(year=year))
+        for row in csv.DictReader(io.StringIO(text or "")):
+            day, v = datetime.strptime(row["Date"], "%m/%d/%Y").date(), to_float(row.get(column))
+            if start <= day <= end and v is not None:
+                out[day] = v
+    return out
+
+
+def bundesbank_closes(series, start, end):
+    """Deutsche Bundesbank time series (e.g. German 10-year yield), CSV with date,value lines."""
+    text = http_text(BUNDESBANK_URL.format(series=series, start=start, end=end)) or ""
+    out = {}
+    for line in text.splitlines():
+        parts = line.split(",")
+        try:
+            day = date.fromisoformat(parts[0].strip('"'))
+        except ValueError:
+            continue   # header lines
+        v = to_float(parts[1]) if len(parts) > 1 else None
+        if start <= day <= end and v is not None:
+            out[day] = v
+    return out
+
+
+def boe_closes(series, start, end):
+    """Bank of England statistical database (e.g. UK 10-year gilt yield), lines like '03 Jan 2023,3.71'."""
+    fmt = lambda d: d.strftime("%d/%b/%Y")
+    text = http_text(BOE_URL.format(series=series, start=fmt(start), end=fmt(end))) or ""
+    out = {}
+    for line in text.splitlines()[1:]:
+        parts = line.split(",")
+        try:
+            day = datetime.strptime(parts[0].strip(), "%d %b %Y").date()
+        except ValueError:
+            continue
+        v = to_float(parts[1]) if len(parts) > 1 else None
+        if start <= day <= end and v is not None:
+            out[day] = v
+    return out
+
+
+def mof_closes(column, start, end):
+    """Japan Ministry of Finance JGB yields (e.g. '10Y'): full history file plus the current month."""
+    month_start = date.today().replace(day=1)
+    texts = [http_text(MOF_CURRENT_URL)] + ([http_text(MOF_HISTORY_URL)] if start < month_start else [])
+    out = {}
+    for text in texts:
+        col = None
+        for line in (text or "").splitlines():
+            parts = line.split(",")
+            if parts[0] == "Date":
+                col = parts.index(column) if column in parts else None
+                continue
+            try:
+                y, m, d = map(int, parts[0].split("/"))
+                day = date(y, m, d)
+            except ValueError:
+                continue
+            v = to_float(parts[col]) if col is not None and col < len(parts) else None
+            if start <= day <= end and v is not None:
+                out[day] = v
+    return out
+
+
+OFFICIAL_FETCHERS = {"treasury": treasury_closes, "bundesbank": bundesbank_closes,
+                     "boe": boe_closes, "mof": mof_closes}
+
+
 def fetch(tickers, start, end):
-    """{ticker: {day: (price, source)}}; Binance first, Yahoo as fallback."""
+    """{ticker: {day: (price, source)}}; official yields, Binance (Yahoo as fallback), Yahoo."""
     result = {}
+    for t in tickers:
+        if t['source'] in OFFICIAL_SOURCES:
+            closes = OFFICIAL_FETCHERS[t['source']](t['source_symbol'], start, end)
+            if closes:
+                result[t['ticker']] = {d: (p, t['source']) for d, p in closes.items()}
+            else:
+                print(f"{t['source']} returned nothing for {t['ticker']}")
+
     for t in tickers:
         if t['source'] == 'binance':
             closes = binance_closes(t['source_symbol'], start, end)
@@ -119,7 +230,7 @@ def fetch(tickers, start, end):
 
     yahoo = {}  # yahoo symbol -> ticker
     for t in tickers:
-        if t['ticker'] in result:
+        if t['ticker'] in result or t['source'] in OFFICIAL_SOURCES:
             continue
         if t['source'] == 'binance':
             print(f"Binance empty for {t['ticker']}, falling back to Yahoo")
@@ -157,7 +268,7 @@ def merge(stored, fetched, start, end):
 def sync_data(end=None):
     end = end or (datetime.now(timezone.utc) - timedelta(days=1)).date()
     start = end - timedelta(days=LOOKBACK_DAYS - 1)
-    tickers = load_tickers()
+    tickers = [t for t in load_tickers() if t['source'] != DERIVED]
 
     recent = read_days(list(pd.date_range(start, end).date))
     seen = {t for prices in recent.values() for t in prices}
