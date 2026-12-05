@@ -1,6 +1,7 @@
 ticker,name,asset_class,source,source_symbol,currency,region
 ACWI,World Stocks (MSCI ACWI),Equity Index,yahoo,ACWI,USD,Global
 ^GSPC,S&P 500,Equity Index,yahoo,^GSPC,,Americas
+^VIX,VIX,Volatility,yahoo,^VIX,,Americas
 ^NDX,Nasdaq 100,Equity Index,yahoo,^NDX,,Americas
 ^DJI,Dow Jones,Equity Index,yahoo,^DJI,,Americas
 ^RUT,Russell 2000,Equity Index,yahoo,^RUT,,Americas

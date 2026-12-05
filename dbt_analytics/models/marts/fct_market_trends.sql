@@ -87,8 +87,8 @@ final_metrics as (
         -- year to date: vs last price of the previous year
         case when r.asset_class in ('Yield', 'Spread') then r.price - ytd.price else (r.price - ytd.price) / nullif(ytd.price, 0) end as ytd,
 
-        -- drawdown: how far below the highest price so far (not meaningful for yields)
-        case when r.asset_class not in ('Yield', 'Spread') then
+        -- drawdown: how far below the highest price so far (not meaningful for yields or the VIX)
+        case when r.asset_class not in ('Yield', 'Spread', 'Volatility') then
             r.price / max(r.price) over (
                 partition by r.ticker
                 order by r.observation_date
