@@ -1,0 +1,93 @@
+# Market-moving events: official release dates, refreshed each January (and when a source publishes more).
+# Sources: Fed FOMC calendar; ECB Governing Council calendar; Bank of England MPC dates; Bank of Japan MPM schedule;
+# US BLS release schedule (CPI, jobs); US BEA release dates (GDP, first estimate only); Eurostat release calendar;
+# UK ONS release calendar; Statistics Bureau of Japan CPI schedule; China NBS release schedule.
+# Not yet published as of 2026-12-06: UK CPI from Jan 2027, Japan CPI from Apr 2027, China (2027 schedule).
+date,region,event
+2026-12-09,US,Fed rate decision
+2026-12-09,China,Inflation (CPI)
+2026-12-10,US,Inflation (CPI)
+2026-12-16,UK,Inflation (CPI)
+2026-12-17,Euro area,ECB rate decision
+2026-12-17,UK,BoE rate decision
+2026-12-18,Japan,BoJ rate decision
+2026-12-18,Japan,Inflation (CPI)
+2027-01-06,Euro area,Inflation (flash)
+2027-01-08,US,Jobs report
+2027-01-13,US,Inflation (CPI)
+2027-01-22,Japan,BoJ rate decision
+2027-01-22,Japan,Inflation (CPI)
+2027-01-27,US,Fed rate decision
+2027-01-28,US,GDP (first estimate)
+2027-01-29,Euro area,GDP (flash)
+2027-02-02,Euro area,Inflation (flash)
+2027-02-04,Euro area,ECB rate decision
+2027-02-04,UK,BoE rate decision
+2027-02-05,US,Jobs report
+2027-02-11,US,Inflation (CPI)
+2027-02-19,Japan,Inflation (CPI)
+2027-03-02,Euro area,Inflation (flash)
+2027-03-05,US,Jobs report
+2027-03-10,US,Inflation (CPI)
+2027-03-17,US,Fed rate decision
+2027-03-18,Euro area,ECB rate decision
+2027-03-18,Japan,BoJ rate decision
+2027-03-18,UK,BoE rate decision
+2027-03-19,Japan,Inflation (CPI)
+2027-04-01,Euro area,Inflation (flash)
+2027-04-02,US,Jobs report
+2027-04-13,US,Inflation (CPI)
+2027-04-28,Japan,BoJ rate decision
+2027-04-28,US,Fed rate decision
+2027-04-29,Euro area,ECB rate decision
+2027-04-29,UK,BoE rate decision
+2027-04-29,US,GDP (first estimate)
+2027-04-30,Euro area,GDP (flash)
+2027-05-03,Euro area,Inflation (flash)
+2027-05-07,US,Jobs report
+2027-05-12,US,Inflation (CPI)
+2027-06-01,Euro area,Inflation (flash)
+2027-06-04,US,Jobs report
+2027-06-09,US,Fed rate decision
+2027-06-10,Euro area,ECB rate decision
+2027-06-10,US,Inflation (CPI)
+2027-06-11,Japan,BoJ rate decision
+2027-06-17,UK,BoE rate decision
+2027-07-01,Euro area,Inflation (flash)
+2027-07-02,US,Jobs report
+2027-07-14,US,Inflation (CPI)
+2027-07-22,Euro area,ECB rate decision
+2027-07-22,Japan,BoJ rate decision
+2027-07-28,US,Fed rate decision
+2027-07-29,UK,BoE rate decision
+2027-07-29,US,GDP (first estimate)
+2027-07-30,Euro area,GDP (flash)
+2027-08-03,Euro area,Inflation (flash)
+2027-08-06,US,Jobs report
+2027-08-11,US,Inflation (CPI)
+2027-09-01,Euro area,Inflation (flash)
+2027-09-03,US,Jobs report
+2027-09-09,Euro area,ECB rate decision
+2027-09-14,US,Inflation (CPI)
+2027-09-15,US,Fed rate decision
+2027-09-16,UK,BoE rate decision
+2027-09-22,Japan,BoJ rate decision
+2027-10-01,Euro area,Inflation (flash)
+2027-10-08,US,Jobs report
+2027-10-14,US,Inflation (CPI)
+2027-10-27,US,Fed rate decision
+2027-10-28,Euro area,ECB rate decision
+2027-10-28,US,GDP (first estimate)
+2027-10-29,Japan,BoJ rate decision
+2027-10-29,Euro area,GDP (flash)
+2027-11-04,UK,BoE rate decision
+2027-11-04,Euro area,Inflation (flash)
+2027-11-05,US,Jobs report
+2027-11-10,US,Inflation (CPI)
+2027-11-17,US,Fed rate decision
+2027-12-01,Euro area,Inflation (flash)
+2027-12-03,US,Jobs report
+2027-12-10,US,Inflation (CPI)
+2027-12-16,Euro area,ECB rate decision
+2027-12-16,UK,BoE rate decision
+2027-12-17,Japan,BoJ rate decision

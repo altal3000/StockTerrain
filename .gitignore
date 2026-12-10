@@ -23,3 +23,4 @@ logs/
 .DS_Store
 .DS_Store
 !dbt_analytics/seeds/*.csv
+!web/content/events.csv
