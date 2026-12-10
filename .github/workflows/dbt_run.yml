@@ -10,6 +10,11 @@ permissions:
   id-token: write   # OIDC login to AWS
   contents: read
 
+# one run at a time: a second run waits instead of overlapping (overlapping deploys failed before)
+concurrency:
+  group: dbt_run
+  cancel-in-progress: false
+
 jobs:
   dbt-run:
     runs-on: ubuntu-latest
@@ -47,6 +52,26 @@ jobs:
         run: |
           python export/export.py
 
-      - name: Trigger Vercel deploy
+      # Website: built here (AWS access is already set up), then the finished pages are uploaded to Vercel,
+      # so Vercel itself never needs AWS keys
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Download the fresh data for the website
         run: |
-          curl -X POST ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          aws s3 sync s3://stockterrain-datalake-2101b815/serving/ web/data/ --delete
+
+      - name: Build and deploy the website to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm ci --prefix web
+          npx vercel@latest pull --yes --environment=production --token "$VERCEL_TOKEN"
+          npx vercel@latest build --prod --token "$VERCEL_TOKEN"
+          npx vercel@latest deploy --prebuilt --prod --token "$VERCEL_TOKEN"
