@@ -1,0 +1,67 @@
+# Data checks: `dbt build` runs them right after each table is built.
+# A failed check (error) stops the run before the website export, so the site keeps yesterday's good data.
+# Checks marked "warn" are only reported.
+version: 2
+
+seeds:
+  - name: tickers
+    columns:
+      - name: ticker
+        data_tests: [unique, not_null]
+      - name: name
+        data_tests:
+          - unique
+          - not_null
+          # nothing lost: every asset in the list reaches the website
+          - relationships:
+              arguments:
+                to: ref('srv_asset_overview')
+                field: name
+      - name: asset_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Equity Index', 'Stock', 'Commodity', 'Crypto', 'Bond', 'Yield', 'Spread', 'Currency', 'Volatility']
+
+models:
+  - name: stg_stock_prices
+    data_tests:
+      # no duplicates: one price per asset per day
+      - unique:
+          arguments:
+            column_name: "cast(observation_date as varchar) || ' | ' || ticker"
+    columns:
+      - name: observation_date
+        data_tests: [not_null]
+      - name: ticker
+        data_tests: [not_null]
+      - name: asset_class
+        data_tests: [not_null]
+      - name: price
+        data_tests: [not_null]
+
+  - name: fct_market_trends
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "cast(observation_date as varchar) || ' | ' || ticker"
+    columns:
+      - name: observation_date
+        data_tests: [not_null]
+      - name: ticker
+        data_tests: [not_null]
+      - name: price
+        data_tests: [not_null]
+
+  - name: srv_asset_overview
+    columns:
+      # each asset's page address
+      - name: slug
+        data_tests: [unique, not_null]
+      - name: symbol
+        data_tests: [unique, not_null]
+      - name: price
+        data_tests: [not_null]
+      - name: last_date
+        data_tests: [not_null]

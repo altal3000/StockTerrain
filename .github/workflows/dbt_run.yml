@@ -38,15 +38,16 @@ jobs:
         run: |
           pip install dbt-athena-community boto3 pandas
 
-      - name: Run dbt
+      - name: Run dbt (build and check the data)
         env:
           ATHENA_S3_STAGING_DIR: ${{ secrets.ATHENA_S3_STAGING_DIR }}
           ATHENA_S3_DATA_DIR: ${{ secrets.ATHENA_S3_DATA_DIR }}
         run: |
           cd dbt_analytics
           dbt deps --profiles-dir .
-          dbt seed --profiles-dir .
-          dbt run --profiles-dir .
+          # builds the seed and tables and runs the data checks; a failed check stops the run here,
+          # so a bad day's data never reaches the website
+          dbt build --profiles-dir .
 
       - name: Export serving files for the website
         run: |
