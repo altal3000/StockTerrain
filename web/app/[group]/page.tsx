@@ -81,8 +81,8 @@ export default async function GroupPage({ params }: PageProps<"/[group]">) {
         </Span>
       </Grid>
       {/* wide screens (where the table fits without side-scrolling): the table title stops under the
-          title line (137px) and its column names under that (137 + 44 = 181px); only the rows scroll on */}
-      <Section title="Performance and risk" titleClassName="lg:sticky lg:top-[137px] lg:z-20 lg:-mx-1 lg:mb-0! lg:min-h-11 lg:bg-page lg:px-1 lg:pb-3">
+          title line (129px) and its column names under that (129 + 44 = 173px); only the rows scroll on */}
+      <Section title="Performance and risk" titleClassName="lg:sticky lg:top-[129px] lg:z-20 lg:-mx-1 lg:mb-0! lg:min-h-11 lg:bg-page lg:px-1 lg:pb-3">
         <AssetTable assets={assets} refDate={referenceDate(all)} />
       </Section>
     </Page>

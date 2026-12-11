@@ -21,7 +21,7 @@ export function AssetTable({ assets, refDate }: { assets: AssetSummary[]; refDat
     <Card className="lg:overflow-visible lg:[&_[data-slot=table-container]]:overflow-visible">
       <CardContent>
         <Table>
-          <TableHeader className="lg:sticky lg:top-[181px] lg:z-10 lg:bg-card lg:shadow-[inset_0_-1px_0_var(--border)]">
+          <TableHeader className="lg:sticky lg:top-[173px] lg:z-10 lg:bg-card lg:shadow-[inset_0_-1px_0_var(--border)]">
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead className="text-right">Price</TableHead>

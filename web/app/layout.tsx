@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-page">
         {/* fixed, not sticky: stays still while the page content bounces at the ends of a scroll */}
-        <header className="fixed inset-x-0 top-0 z-50 border-b bg-background/95 backdrop-blur">
+        <header className="fixed inset-x-0 top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur">
           <Container className="py-4">
             <div className="flex items-center justify-between gap-4">
               <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight">StockTerrain</Link>
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </Container>
         </header>
-        <main className="flex-1 pt-[89px] pb-10"><Container>{children}</Container></main>
+        <main className="flex-1 pt-[81px] pb-10"><Container>{children}</Container></main>
       </body>
     </html>
   );

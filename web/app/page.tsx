@@ -24,12 +24,12 @@ export default function HomePage() {
           <KeyMarkets groups={groups} refDate={referenceDate(assets)} />
         </Span>
         {/* wide screens (from 1280px; narrower, the column would be too thin for a chart): on the right,
-            pinned under the header (69px + 20px padding) so it never shifts, and one screen tall
+            pinned under the header (69px + 12px padding) so it never shifts, and one screen tall
             (20px left below; the grid reaches 20px into the page's bottom padding, so the panel is never pushed up at the end); narrower screens: on top */}
         <Span cols={12} className="order-first xl:order-none xl:col-span-4">
           {/* fixed to the screen (not sticky) so it stays still while the content bounces; it keeps its column's
               left edge, and its width is the 4-column span: (content width - 2 x 32px padding) / 3 - 32px */}
-          <div className="relative space-y-6 xl:fixed xl:top-[89px] xl:flex xl:h-[calc(100dvh-109px)] xl:min-h-[560px] xl:w-[calc((min(100%,1440px)-64px)/3-32px)] xl:flex-col xl:gap-3 xl:space-y-0">
+          <div className="relative space-y-6 xl:fixed xl:top-[81px] xl:flex xl:h-[calc(100dvh-101px)] xl:min-h-[560px] xl:w-[calc((min(100%,1440px)-64px)/3-32px)] xl:flex-col xl:gap-3 xl:space-y-0">
             {/* events from today (the site is rebuilt daily), so past events drop off */}
             <SidePanel cross={crossData} crossSeries={series} events={upcomingEvents(new Date().toISOString().slice(0, 10), Infinity)} />
           </div>
