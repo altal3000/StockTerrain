@@ -1,1 +1,0 @@
-select * from analytics.dim_tickers
