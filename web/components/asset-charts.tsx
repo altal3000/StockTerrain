@@ -7,6 +7,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLe
 import { Card, CardContent } from "@/components/ui/card";
 import { Section, Grid, Span } from "@/components/layout";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { toggleVariants } from "@/components/ui/toggle";
 import type { HistoryRow } from "@/lib/data";
 
 const PERIODS = ["1M", "3M", "YTD", "1Y", "All"] as const;
@@ -124,6 +125,28 @@ export function AssetCharts({ history, assetClass, header }: { history: HistoryR
       </Section>
       </div>
       </Span>
+        {/* next to the price: "below peak" follows the same period buttons; daily change has its own fixed month */}
+        {!noDrawdown && (
+        <Span cols={small} className={others}>
+          {/* the period chosen on the price chart, shown like its selected button but flat (no border), so it reads as a label */}
+          <Section title="Below peak" action={
+            <span className={toggleVariants({ size: "sm", className: "pointer-events-none bg-muted! text-muted-foreground" })}>{period}</span>
+          }>
+            <Card><CardContent>
+              <ChartContainer config={drawdownConfig} className={CHART_SIZE}>
+              <AreaChart data={rows}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="date" ticks={longRange ? monthTicks : undefined} tickFormatter={longRange ? tickMonth : tickDate} minTickGap={40} tickLine={false} axisLine={false} />
+                <YAxis tickFormatter={pct} width={52} tickLine={false} axisLine={false} />
+                <ChartTooltip content={<ChartTooltipContent labelFormatter={(d) => tickDate(String(d))}
+                  formatter={(v) => <span className="tabular-nums">{pct(Number(v))}</span>} />} />
+                <Area dataKey="drawdown" stroke="var(--color-drawdown)" fill="var(--color-drawdown)" fillOpacity={0.2} isAnimationActive={false} />
+              </AreaChart>
+            </ChartContainer>
+            </CardContent></Card>
+          </Section>
+        </Span>
+        )}
         <Span cols={small} className={others}>
           <Section title="Daily change, last month">
             <Card><CardContent>
@@ -144,24 +167,6 @@ export function AssetCharts({ history, assetClass, header }: { history: HistoryR
             </CardContent></Card>
           </Section>
         </Span>
-        {!noDrawdown && (
-        <Span cols={small} className={others}>
-          <Section title={`Below peak (${period})`}>
-            <Card><CardContent>
-              <ChartContainer config={drawdownConfig} className={CHART_SIZE}>
-              <AreaChart data={rows}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="date" ticks={longRange ? monthTicks : undefined} tickFormatter={longRange ? tickMonth : tickDate} minTickGap={40} tickLine={false} axisLine={false} />
-                <YAxis tickFormatter={pct} width={52} tickLine={false} axisLine={false} />
-                <ChartTooltip content={<ChartTooltipContent labelFormatter={(d) => tickDate(String(d))}
-                  formatter={(v) => <span className="tabular-nums">{pct(Number(v))}</span>} />} />
-                <Area dataKey="drawdown" stroke="var(--color-drawdown)" fill="var(--color-drawdown)" fillOpacity={0.2} isAnimationActive={false} />
-              </AreaChart>
-            </ChartContainer>
-            </CardContent></Card>
-          </Section>
-        </Span>
-        )}
     </Grid>
     </div>
     </>
