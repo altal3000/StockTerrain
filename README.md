@@ -17,11 +17,17 @@ Public dashboard built with Next.js, rebuilt with fresh data after every daily p
 ![Home page](images/StockTerrain-Site-Home.png)
 *Home: key markets by category, cross-asset performance, and upcoming market events.*
 
+<br>
+
 ![Category page](images/StockTerrain-Site-Category.png)
 *Category page: monthly change, best and worst performers, and a performance and risk table.*
 
+<br>
+
 ![Asset page](images/StockTerrain-Site-Asset.png)
 *Asset page: price with moving averages, distance below peak, and daily changes.*
+
+<br>
 
 <img src="images/StockTerrain-Site-Phone.png" alt="Phone view" width="300">
 
