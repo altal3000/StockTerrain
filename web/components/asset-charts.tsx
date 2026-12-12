@@ -39,10 +39,10 @@ const priceConfig = {
 const changeConfig = { change: { label: "Daily change" } } satisfies ChartConfig;
 const drawdownConfig = { drawdown: { label: "Below peak", color: "var(--muted-foreground)" } } satisfies ChartConfig;
 
-// square, at most 384px tall; on wide screens also short enough for the whole page to fit the window
+// square, at most 384px tall (phones and tablets); on wide screens as big as the window allows while square, short enough for the whole page to fit the window
 // (332px = everything above and below the charts; 400px below 1280px wide, where the key figures take two lines),
 // but never under 224px
-const CHART_SIZE = "aspect-square max-h-96 w-full lg:max-h-[max(14rem,min(24rem,calc(100dvh-392px)))] xl:max-h-[max(14rem,min(24rem,calc(100dvh-332px)))]";
+const CHART_SIZE = "aspect-square max-h-96 w-full lg:max-h-[max(14rem,calc(100dvh-392px))] xl:max-h-[max(14rem,calc(100dvh-332px))]";
 
 // header: the price and key figures above the charts (the open price chart covers them too)
 export function AssetCharts({ history, assetClass, header }: { history: HistoryRow[]; assetClass: string; header: ReactNode }) {
