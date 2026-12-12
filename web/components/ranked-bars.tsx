@@ -40,8 +40,8 @@ export function RankedBars({ assets, className = "" }: { assets: AssetSummary[];
         }>
     <Card className="flex-1">
       <CardContent className="space-y-3">
-        {/* one grid for all rows: the name column fits the longest name, the bars get the rest */}
-        <div className="grid grid-cols-[minmax(0,max-content)_minmax(8rem,1fr)_auto] gap-y-1">
+        {/* one grid for all rows: the name column fits the longest name, the bars get the rest (at least 8rem; phones 4rem) */}
+        <div className="grid grid-cols-[minmax(0,max-content)_minmax(4rem,1fr)_auto] gap-y-1 sm:grid-cols-[minmax(0,max-content)_minmax(8rem,1fr)_auto]">
           {rows.map((r, i) => {
             const w = (Math.abs(r.value) / maxAbs) * span;
             const up = r.value >= 0;

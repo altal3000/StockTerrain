@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 export type SearchItem = { slug: string; name: string; symbol: string; group: string };
@@ -38,6 +38,19 @@ export function Search({ items }: { items: SearchItem[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // phones: dragging the page (outside the header) closes the open search, so the box shrinks back
+  // (touch, not the scroll event: the on-screen keyboard opening scrolls the page by itself)
+  useEffect(() => {
+    const onTouch = (e: TouchEvent) => {
+      if (document.activeElement === input.current && !(e.target as Element).closest("header")) input.current?.blur();
+    };
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    return () => window.removeEventListener("touchmove", onTouch);
+  }, []);
+
+  // the "( / )" keyboard-shortcut hint only where there is a keyboard and mouse, not on phones and tablets
+  const hint = useSyncExternalStore(() => () => {}, () => !matchMedia("(hover: none)").matches, () => true);
+
   const go = (item: SearchItem) => {
     router.push(`/assets/${item.slug}`);
     setQuery(""); setOpen(false); input.current?.blur();
@@ -45,7 +58,7 @@ export function Search({ items }: { items: SearchItem[] }) {
 
   return (
     <div className="relative w-full max-w-md">
-      <input ref={input} value={query} placeholder="Search assets…  ( / )" aria-label="Search assets"
+      <input ref={input} value={query} placeholder={hint ? "Search assets…  ( / )" : "Search assets…"} aria-label="Search assets"
         onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}

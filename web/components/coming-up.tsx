@@ -17,7 +17,7 @@ function Rows({ events }: { events: MarketEvent[] }) {
         <li key={e.date + e.region + e.event} className="flex items-baseline gap-3 py-1">
           <span className="w-24 shrink-0 tabular-nums text-muted-foreground">{day(e.date)}</span>
           <span className="w-20 shrink-0 text-muted-foreground">{e.region}</span>
-          <span className="truncate">{e.event}</span>
+          <span className="sm:truncate">{e.event}</span>
         </li>
       ))}
     </ul>
@@ -29,7 +29,7 @@ function Header({ action, onClick }: { action?: React.ReactNode; onClick?: () =>
   return (
     <div className="flex min-h-8 items-center justify-between gap-4">
       <h2 className="text-base font-semibold">
-        {onClick ? <button type="button" onClick={onClick} className="cursor-pointer">Coming up</button> : "Coming up"}
+        {onClick ? <button type="button" onClick={onClick} className="cursor-pointer text-left">Coming up</button> : "Coming up"}
       </h2>
       {action}
     </div>
@@ -64,9 +64,17 @@ export function ComingUp({ events, open, setOpen }: {
     return () => window.removeEventListener("resize", measure);
   }, [events]);
 
-  // closing brings the list back to the first events
+  // closing brings the list back to the first events;
+  // narrower screens: opening scrolls the page just enough to show the whole list (once it has grown, 300ms)
+  const section = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!open) list.current?.scrollTo({ top: 0, behavior: "smooth" });
+    if (!open) { list.current?.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (matchMedia("(min-width: 1280px)").matches) return;
+    const t = setTimeout(() => {
+      const over = section.current!.getBoundingClientRect().bottom - (innerHeight - 16);
+      if (over > 0) scrollBy({ top: over, behavior: "smooth" });
+    }, 320);
+    return () => clearTimeout(t);
   }, [open]);
 
   if (!events.length) return null;
@@ -74,7 +82,7 @@ export function ComingUp({ events, open, setOpen }: {
   const Icon = open ? ChevronsDownUp : ChevronsUpDown;
 
   return (
-    <section>
+    <section ref={section}>
       {/* keeps the collapsed size in the column on wide screens */}
       <div ref={holder} aria-hidden className="invisible hidden space-y-3 xl:block">
         <Header action={<span className="size-8" />} />

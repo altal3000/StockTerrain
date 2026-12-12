@@ -80,9 +80,9 @@ export default async function GroupPage({ params }: PageProps<"/[group]">) {
           <RankedBars className={COL} assets={assets.filter((a) => !["Yield", "Spread", "Volatility"].includes(a.asset_class))} />
         </Span>
       </Grid>
-      {/* wide screens (where the table fits without side-scrolling): the table title stops under the
-          title line (129px) and its column names under that (129 + 44 = 173px); only the rows scroll on */}
-      <Section title="Performance and risk" titleClassName="lg:sticky lg:top-[129px] lg:z-20 lg:-mx-1 lg:mb-0! lg:min-h-11 lg:bg-page lg:px-1 lg:pb-3">
+      {/* the table title stops under the title line (129px; phones and tablets 173px) and its column names
+          under that (+44px); only the rows scroll on */}
+      <Section title="Performance and risk" titleClassName="sticky top-[173px] z-20 -mx-1 mb-0! min-h-11 bg-page px-1 pb-3 lg:top-[129px]">
         <AssetTable assets={assets} refDate={referenceDate(all)} />
       </Section>
     </Page>

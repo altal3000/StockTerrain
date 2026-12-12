@@ -31,7 +31,7 @@ export function MarketPanel({ cross, crossSeries, hidden = false, onTitleClick }
       <div className="flex min-h-8 items-center justify-between gap-4">
         <h2 className="text-base font-semibold">
           {hidden && onTitleClick
-            ? <button type="button" onClick={onTitleClick} className="cursor-pointer">Cross-asset performance</button>
+            ? <button type="button" onClick={onTitleClick} className="cursor-pointer text-left">Cross-asset performance</button>
             : "Cross-asset performance"}
         </h2>
         <ToggleGroup value={[period]} onValueChange={(v) => v[0] && setPeriod(v[0] as Period)} variant="outline" size="sm">
@@ -122,7 +122,8 @@ function Legend({ series, hidden, setHidden, value }: {
   series: Series[]; hidden: string[]; setHidden: (h: string[]) => void; value: (slug: string) => string;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-x-6">
+    // phones: one name per line, so long names are not cut off
+    <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
       {series.map((s) => {
         const off = hidden.includes(s.slug);
         return (

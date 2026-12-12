@@ -33,17 +33,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {/* wide screens: the asset types sit centred in the space between the name and the search */}
             <div className="flex items-center gap-4 lg:gap-6">
               <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight">StockTerrain</Link>
-              <Nav items={navItems} assetGroups={assetGroups} />
+              <Nav items={navItems} assetGroups={assetGroups} className="hidden flex-1 items-center justify-center gap-1 lg:flex xl:gap-3" />
               {/* from 1280px: as wide as the home page's right column (a third of the 12-column grid, minus its 48px gap),
                     so the search box starts where the cross-asset panel does */}
                 <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-4 lg:ml-0 lg:flex-none xl:w-[calc(100%/3-32px)]">
-                <div className="w-full sm:w-64 xl:w-auto xl:flex-1"><Search items={searchItems} /></div>
+                <div className="w-36 transition-[width] duration-200 focus-within:w-full sm:w-64 sm:focus-within:w-64 xl:w-auto xl:flex-1 xl:focus-within:w-auto"><Search items={searchItems} /></div>
                 <span className="hidden shrink-0 text-sm text-muted-foreground xl:block">Close on {formatDate(lastDate)}</span>
               </div>
             </div>
+            {/* phones and tablets: the asset types get their own row under the name, scrolling sideways if needed (adds 44px to the header) */}
+            <Nav items={navItems} assetGroups={assetGroups} fade
+              className="-mx-6 mt-3 flex gap-1 overflow-x-auto px-6 [scrollbar-width:none] lg:hidden" />
           </Container>
         </header>
-        <main className="flex-1 pt-[81px] pb-10"><Container>{children}</Container></main>
+        <main className="flex-1 pt-[125px] pb-10 lg:pt-[81px]"><Container>{children}</Container></main>
       </body>
     </html>
   );

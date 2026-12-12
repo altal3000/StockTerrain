@@ -9,14 +9,14 @@ export function Container({ children, className = "" }: { children: ReactNode; c
   return <div className={`mx-auto w-full max-w-[1440px] px-6 lg:px-8 ${className}`}>{children}</div>;
 }
 
-// A page's title line (back arrow, name): fixed under the site header (69px), so it stays still even while the
+// A page's title line (back arrow, name): fixed under the site header (113px on phones and tablets, 69px from 1024px), so it stays still even while the
 // page content bounces at the ends of a scroll. The placeholder keeps its 60px in the page
 // (12px above, 32px line, 16px below), and the background spans the full width so nothing shows beside it.
 // below: extra space under it, e.g. "mb-2!" (the page's own section gap is switched off here)
 export function TitleBar({ below = "mb-0!", children }: { below?: string; children: ReactNode }) {
   return (
     <div className={`-mt-3 h-[60px] ${below}`}>
-      <div className="fixed inset-x-0 top-[69px] z-30 bg-page">
+      <div className="fixed inset-x-0 top-[113px] z-30 lg:top-[69px] bg-page">
         <Container className="flex items-center gap-2 pt-3 pb-4">{children}</Container>
       </div>
     </div>
