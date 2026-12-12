@@ -1,36 +1,41 @@
 # StockTerrain – Market Analytics Platform
-### Automated financial data pipeline and dashboards built with AWS, dbt, Terraform, and Preset
+### Automated financial data pipeline and dashboard built with AWS, dbt, Terraform, and Next.js
 
 ## Project Description
 This project implements an end-to-end cloud data pipeline for market analytics. Daily price data from the Yahoo Finance API is ingested via AWS Lambda, stored in Amazon S3, and cataloged with AWS Glue for querying in Amazon Athena.
 
-Data transformations and financial metrics are built with dbt and executed via GitHub Actions, while AWS Step Functions orchestrate the workflow. The processed datasets feed interactive dashboards in Evidence and Preset (Apache Superset), providing insights into price trends, returns, volatility, and moving averages across cryptocurrencies, commodities, and major stock indices.
+Data transformations and financial metrics are built with dbt and executed via GitHub Actions, while AWS Step Functions orchestrate the workflow. dbt data checks run with every build, so bad data stops the run before it reaches the site. The processed datasets are exported to JSON and feed a custom Next.js dashboard, rebuilt and deployed to Vercel after each daily run. It covers price trends, returns, volatility, drawdowns, and moving averages across stock indices, stocks, commodities, cryptocurrencies, bonds, and currencies.
 
 ## Architecture Diagram
 ![Architecture Diagram](images/StockTerrain-diagram.png)  
-*End-to-end pipeline from data ingestion to dashboards.*
+*End-to-end pipeline from data ingestion to the dashboard.*
 
-## Evidence Dashboard
-Interactive public dashboard built with Evidence.dev, deployed on Vercel.  
+## Live Dashboard
+Public dashboard built with Next.js, rebuilt with fresh data after every daily pipeline run and deployed on Vercel.  
 🔗 **[stockterrain.vercel.app](https://stockterrain.vercel.app/)**
 
-![Evidence Main Dashboard](images/StockTerrain-Evidence-Main.png)
-*Main dashboard showing overview of all assets.*
+![Home page](images/StockTerrain-Site-Home.png)
+*Home: key markets by category, cross-asset performance, and upcoming market events.*
 
-![Evidence Detail Dashboard](images/StockTerrain-Evidence-Detail.png)
-*Detail view for Bitcoin with trends and metrics.*
+![Category page](images/StockTerrain-Site-Category.png)
+*Category page: monthly change, best and worst performers, and a performance and risk table.*
 
-## Preset Dashboards
-![Dashboard Main Page](images/StockTerrain-Dashboard-Main.png)  
-*Main dashboard showing overview of all assets.*
+![Asset page](images/StockTerrain-Site-Asset.png)
+*Asset page: price with moving averages, distance below peak, and daily changes.*
 
-![Dashboard Detail Page](images/StockTerrain-Dashboard-Detail.png)  
-*Detail view for Bitcoin with trends and metrics.*
+<img src="images/StockTerrain-Site-Phone.png" alt="Phone view" width="300">
+
+*The layout adapts to phones.*
+
+The site replaced earlier dashboards built with Evidence.dev (kept in the `evidence/` folder, no longer deployed) and Preset (Apache Superset).
 
 ## Key Metrics
-- Daily, monthly, and yearly returns  
+- Daily, monthly, year-to-date, and yearly returns  
 - 30-day rolling volatility  
-- 50-day and 200-day moving averages
+- Drawdown (distance below the all-time peak) and 52-week range  
+- 50-day and 200-day moving averages  
+- Government bond yield curves (US, Germany, UK, Japan) and the US 2s10s spread  
+- A calendar of scheduled market-moving events (central bank decisions, inflation, jobs, GDP)
 
 ## Data Sources
 Daily closing values, used for educational, non-commercial purposes.
@@ -49,12 +54,11 @@ The US 2s10s spread is calculated in the pipeline (10-year minus 2-year Treasury
 ## Tools & Technologies
 - **AWS**: Lambda, S3, Glue, Athena, Step Functions  
 - **Terraform**: Infrastructure as code for AWS resources  
-- **dbt**: Data transformations and modeling  
-- **GitHub Actions**: CI/CD for dbt runs  
-- **Python**: Data ingestion via yfinance
-- **Evidence.dev**: Public-facing analytics app with SQL-driven markdown pages  
-- **Vercel**: Static site hosting and deployment for the Evidence dashboard  
-- **Preset (Apache Superset)**: Interactive dashboards and visualization
+- **dbt**: Data transformations, modeling, and data quality tests  
+- **GitHub Actions**: Runs dbt, exports the data, builds and deploys the site (AWS access via OIDC, no stored keys)  
+- **Python**: Data ingestion via yfinance and public APIs; export of the dbt models to JSON  
+- **Next.js, Tailwind CSS, Recharts**: The public dashboard, a static site with charts  
+- **Vercel**: Hosting for the dashboard  
 
 ## Author
 Aleksej Talstou  
