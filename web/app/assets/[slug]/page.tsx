@@ -33,7 +33,8 @@ export default async function AssetPage({ params }: PageProps<"/assets/[slug]">)
 
   return (
     <Page>
-      {/* the name on top; below it the price, then the key figures spread over the rest of the row */}
+      {/* the name on top; below it the price, then the key figures spread over the rest of the row
+          (narrower screens: the figures get their own rows, with more space around them) */}
       <TitleBar>
         <Link href={`/${group.slug}`} aria-label={`Back to ${group.label}`} title={`Back to ${group.label}`}
           className="-ml-2 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
@@ -43,7 +44,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[slug]">)
         <Badge variant="secondary">{a.symbol}</Badge>
       </TitleBar>
       <AssetCharts history={a.history} assetClass={a.asset_class} header={
-      <div className="flex flex-wrap items-end gap-x-16 gap-y-6 xl:flex-nowrap">
+      <div className="flex flex-wrap items-end gap-x-16 gap-y-6 max-lg:mt-4 max-lg:gap-y-8 xl:flex-nowrap">
         <div className="flex shrink-0 items-baseline gap-3 tabular-nums">
           <span className="text-3xl font-semibold">
             {formatPrice(m.price, a.asset_class)}
@@ -51,7 +52,7 @@ export default async function AssetPage({ params }: PageProps<"/assets/[slug]">)
           </span>
           <span className={`text-base ${changeColor(m.daily_change)}`}>{formatChange(m.daily_change, a.asset_class)} today</span>
         </div>
-        <dl className="grid basis-full grid-cols-3 lg:min-w-max lg:flex-1 lg:basis-0 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-8 xl:flex-nowrap">
+        <dl className="grid basis-full grid-cols-3 lg:min-w-max lg:flex-1 lg:basis-0 gap-x-6 gap-y-3 max-lg:gap-y-5 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-8 xl:flex-nowrap">
           {tiles.map((t) => (
             <div key={t.label}>
               <dt className="whitespace-nowrap text-sm text-muted-foreground">{t.label}</dt>

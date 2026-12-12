@@ -85,7 +85,7 @@ export function AssetCharts({ history, assetClass, header }: { history: HistoryR
 
   return (
     <>
-    <div ref={head} className={`mb-8 ${others}`}>{header}</div>
+    <div ref={head} className={`mb-8 max-lg:mb-10 ${others}`}>{header}</div>
     {/* the three charts side by side on wide screens */}
     <div ref={grid} className="relative">
     <Grid className="gap-x-6 gap-y-10">

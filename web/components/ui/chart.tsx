@@ -24,6 +24,7 @@ export type ChartConfig = Record<
 
 type ChartContextProps = {
   config: ChartConfig
+  lifted?: boolean // touch screens: the finger has left the chart, so the hover panel hides
 }
 
 const ChartContext = React.createContext<ChartContextProps | null>(null)
@@ -57,12 +58,19 @@ function ChartContainer({
 }) {
   const uniqueId = React.useId()
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`
+  // touch: the hover panel shows while the finger is on the chart and hides when it lifts
+  // (a mouse moving over the chart brings the usual behaviour back)
+  const [lifted, setLifted] = React.useState(false)
 
   return (
-    <ChartContext.Provider value={{ config }}>
+    <ChartContext.Provider value={{ config, lifted }}>
       <div
         data-slot="chart"
         data-chart={chartId}
+        onTouchStart={() => setLifted(false)}
+        onTouchEnd={() => setLifted(true)}
+        onTouchCancel={() => setLifted(true)}
+        onPointerMove={(e) => { if (e.pointerType === "mouse" && lifted) setLifted(false) }}
         className={cn(
           "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
           className
@@ -113,7 +121,10 @@ ${colorConfig
   )
 }
 
-const ChartTooltip = RechartsPrimitive.Tooltip
+function ChartTooltip(props: React.ComponentProps<typeof RechartsPrimitive.Tooltip>) {
+  const { lifted } = useChart()
+  return <RechartsPrimitive.Tooltip {...props} active={lifted ? false : props.active} />
+}
 
 function ChartTooltipContent({
   active,
