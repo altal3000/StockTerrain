@@ -4,7 +4,7 @@ import { compareSeries, LINE_COLORS, type Period } from "@/lib/compare";
 import { Page, Grid, Span } from "@/components/layout";
 import { KeyMarkets } from "@/components/key-markets";
 import { SidePanel } from "@/components/side-panel";
-import { upcomingEvents } from "@/lib/calendar";
+import { eventResults, upcomingEvents } from "@/lib/calendar";
 
 export default function HomePage() {
   const { assets } = getOverview();
@@ -31,7 +31,7 @@ export default function HomePage() {
               left edge, and its width is the 4-column span: (content width - 2 x 32px padding) / 3 - 32px */}
           <div className="relative space-y-6 xl:fixed xl:top-[81px] xl:flex xl:h-[calc(100dvh-101px)] xl:min-h-[560px] xl:w-[calc((min(100%,1440px)-64px)/3-32px)] xl:flex-col xl:gap-3 xl:space-y-0">
             {/* events from today (the site is rebuilt daily), so past events drop off */}
-            <SidePanel cross={crossData} crossSeries={series} events={upcomingEvents(new Date().toISOString().slice(0, 10), Infinity)} />
+            <SidePanel cross={crossData} crossSeries={series} events={upcomingEvents(new Date().toISOString().slice(0, 10), Infinity)} results={eventResults()} />
           </div>
         </Span>
       </Grid>

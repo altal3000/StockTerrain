@@ -17,3 +17,15 @@ export function upcomingEvents(from: string, count = 5): MarketEvent[] {
     .filter((e) => e.date >= from)
     .slice(0, count);
 }
+
+// Results of past events, fetched daily from the official sources by export/event_results.py
+// (data/event_results.json, newest first); empty if the file is missing.
+export type EventResult = MarketEvent & { result: string };
+
+export function eventResults(): EventResult[] {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "event_results.json"), "utf8")).results;
+  } catch {
+    return [];
+  }
+}

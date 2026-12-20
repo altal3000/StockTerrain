@@ -36,7 +36,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install dbt-athena-community boto3 pandas
+          pip install dbt-athena-community boto3 pandas pypdf
 
       - name: Run dbt (build and check the data)
         env:
@@ -52,6 +52,14 @@ jobs:
       - name: Export serving files for the website
         run: |
           python export/export.py
+
+      # results of past calendar events from free official sources (central banks, statistics offices);
+      # a source that fails only leaves its event without a result
+      - name: Fetch results of past events
+        env:
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+        run: |
+          python export/event_results.py
 
       # Website: built here (AWS access is already set up), then the finished pages are uploaded to Vercel,
       # so Vercel itself never needs AWS keys
