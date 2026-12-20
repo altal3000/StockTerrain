@@ -31,14 +31,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Container className="py-4">
             {/* name, the asset types (wide screens), then on the right the search and the date */}
             {/* wide screens: the asset types sit centred in the space between the name and the search */}
+            {/* phones and tablets: the date sits next to the name, and the search is a button on the right that opens leftwards over the date */}
             <div className="flex items-center gap-4 lg:gap-6">
               <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight">StockTerrain</Link>
               <Nav items={navItems} assetGroups={assetGroups} className="hidden flex-1 items-center justify-center gap-1 lg:flex xl:gap-3" />
+              {/* phones and tablets: the space after the name, which the opened search covers; from 1024px its children join the row */}
+              <div className="relative flex min-w-0 flex-1 items-center gap-4 lg:contents">
+              <span className="min-w-0 flex-1 truncate text-right text-sm text-muted-foreground lg:hidden">{formatDate(lastDate)}</span>
               {/* from 1280px: as wide as the home page's right column (a third of the 12-column grid, minus its 48px gap),
                     so the search box starts where the cross-asset panel does */}
-                <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-4 lg:ml-0 lg:flex-none xl:w-[calc(100%/3-32px)]">
-                <div className="w-36 transition-[width] duration-200 focus-within:w-full sm:w-64 sm:focus-within:w-64 xl:w-auto xl:flex-1 xl:focus-within:w-auto"><Search items={searchItems} /></div>
+                <div className="ml-auto flex shrink-0 items-center justify-end gap-4 lg:ml-0 xl:w-[calc(100%/3-32px)]">
+                <div className="lg:w-64 xl:w-auto xl:flex-1"><Search items={searchItems} /></div>
                 <span className="hidden shrink-0 text-sm text-muted-foreground xl:block">Close on {formatDate(lastDate)}</span>
+              </div>
               </div>
             </div>
             {/* phones and tablets: the asset types get their own row under the name, scrolling sideways if needed (adds 44px to the header) */}
