@@ -244,24 +244,52 @@ def boj_decision(d):
     return None
 
 
+ESTAT = "https://api.e-stat.go.jp/rest/3.0/app/json/"
+ESTAT_CPI_TABLE = "0004052037"  # Consumer Price Index, 2025 base (Statistics Bureau of Japan)
+
+
 def japan_cpi(d):
-    """Japan's official statistics service (e-Stat); needs a free application ID (ESTAT_APP_ID)."""
+    """Japan's official statistics service (e-Stat); needs a free application ID (ESTAT_APP_ID).
+    The table's codes are looked up by name: whole of Japan, all items, change on a year earlier."""
+    from urllib.parse import urlencode
     app_id = os.environ.get("ESTAT_APP_ID")
     if not app_id:
         return None
-    # first step: list the CPI tables, to find the one with the national all-items yearly change
-    from urllib.parse import urlencode
-    url = "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?" + urlencode(
-        {"appId": app_id, "statsCode": "00200573", "searchWord": "全国", "limit": 60, "lang": "J"})
-    info = json.loads(get(url))["GET_STATS_LIST"]
-    print("  e-Stat:", info["RESULT"].get("ERROR_MSG"))
-    tables = info.get("DATALIST_INF", {}).get("TABLE_INF", [])
-    for t in tables if isinstance(tables, list) else [tables]:
-        title = t.get("TITLE")
-        title = title.get("$") if isinstance(title, dict) else title
-        stat = t.get("STATISTICS_NAME")
-        print(f"  e-Stat table {t.get('@id')} | {t.get('CYCLE')} | {t.get('SURVEY_DATE')} | {t.get('OPEN_DATE')} | {stat} | {title}")
-    return None
+    y, m = prev_month(d)
+
+    def call(name, **params):
+        return json.loads(get(ESTAT + name + "?" + urlencode({"appId": app_id, "statsDataId": ESTAT_CPI_TABLE, **params})))
+
+    meta = call("getMetaInfo")["GET_META_INFO"]["METADATA_INF"]["CLASS_INF"]["CLASS_OBJ"]
+    classes = {c["@id"]: (c["CLASS"] if isinstance(c["CLASS"], list) else [c["CLASS"]]) for c in meta}
+
+    def code(cls, *names):
+        """The code of the first item in a class whose name is one of names (exactly), else containing names[0]."""
+        items = classes.get(cls, [])
+        for n in names:
+            for it in items:
+                if it["@name"] == n:
+                    return it["@code"]
+        return next((it["@code"] for it in items if names[0] in it["@name"]), None)
+
+    wanted = {
+        "cdTab": code("tab", "前年同月比", "前年同月比（%）"),
+        "cdCat01": code("cat01", "総合", "0001 総合"),
+        "cdArea": code("area", "全国", "00000 全国"),
+        "cdTime": code("time", f"{y}年{m}月", f"{y}年{m:02d}月"),
+    }
+    if not all(wanted.values()):
+        print(f"  e-Stat: codes not found {wanted}; classes:",
+              {k: [it["@name"] for it in v[:6]] for k, v in classes.items()})
+        return None
+    data = call("getStatsData", **wanted)["GET_STATS_DATA"]
+    values = data.get("STATISTICAL_DATA", {}).get("DATA_INF", {}).get("VALUE", [])
+    values = values if isinstance(values, list) else [values]
+    if len(values) != 1:
+        print(f"  e-Stat: {len(values)} values for {wanted}: {values[:5]}; other classes:",
+              {k: [it["@name"] for it in v[:4]] for k, v in classes.items() if k not in ("tab", "cat01", "area", "time")})
+        return None
+    return f"{pct(float(values[0]['$']))} a year"
 
 
 def china_cpi(d):
