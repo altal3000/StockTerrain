@@ -15,7 +15,7 @@ Public dashboard built with Next.js, rebuilt with fresh data after every daily p
 🔗 **[stockterrain.vercel.app](https://stockterrain.vercel.app/)**
 
 ![Home page](images/StockTerrain-Site-Home.png)
-*Home: key markets by category, cross-asset performance, and upcoming market events.*
+*Home: key markets by category, cross-asset performance, and market events: upcoming ones and the results of past ones.*
 
 <br>
 
@@ -41,7 +41,7 @@ The site replaced earlier dashboards built with Evidence.dev (kept in the `evide
 - Drawdown (distance below the all-time peak) and 52-week range  
 - 50-day and 200-day moving averages  
 - Government bond yield curves (US, Germany, UK, Japan) and the US 2s10s spread  
-- A calendar of scheduled market-moving events (central bank decisions, inflation, jobs, GDP)
+- A calendar of scheduled market-moving events (central bank decisions, inflation, jobs, GDP), with the results of past events fetched daily from official sources
 
 ## Data Sources
 Daily closing values, used for educational, non-commercial purposes.
@@ -57,12 +57,29 @@ Daily closing values, used for educational, non-commercial purposes.
 
 The US 2s10s spread is calculated in the pipeline (10-year minus 2-year Treasury yield).
 
+Results of past calendar events, fetched once each event has happened:
+
+| Events | Source |
+|---|---|
+| US rate decisions | Federal Reserve, FOMC statements |
+| US inflation and jobs | U.S. Bureau of Labor Statistics, public data API |
+| US GDP | U.S. Bureau of Economic Analysis, GDP news releases |
+| Euro area rate decisions | European Central Bank Data Portal (deposit facility rate) |
+| Euro area inflation and GDP | Eurostat |
+| UK rate decisions | Bank of England, Statistical Interactive Database (Bank Rate) |
+| UK inflation | Office for National Statistics |
+| Japan rate decisions | Bank of Japan, monetary policy statements |
+| Japan inflation | Statistics Bureau of Japan, via the e-Stat API |
+| China inflation | National Bureau of Statistics of China, press releases |
+
+This service uses API functions from e-Stat, however its contents are not guaranteed by government.
+
 ## Tools & Technologies
 - **AWS**: Lambda, S3, Glue, Athena, Step Functions  
 - **Terraform**: Infrastructure as code for AWS resources  
 - **dbt**: Data transformations, modeling, and data quality tests  
 - **GitHub Actions**: Runs dbt, exports the data, builds and deploys the site (AWS access via OIDC, no stored keys)  
-- **Python**: Data ingestion via yfinance and public APIs; export of the dbt models to JSON  
+- **Python**: Data ingestion via yfinance and public APIs; export of the dbt models to JSON; event results from official sources  
 - **Next.js, Tailwind CSS, Recharts**: The public dashboard, a static site with charts  
 - **Vercel**: Hosting for the dashboard  
 

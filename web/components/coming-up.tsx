@@ -109,7 +109,8 @@ export function ComingUp({ events, results, open, setOpen }: {
   }, [open]);
 
   if (!events.length && !results.length) return null;
-  const more = rows.length > SHORT;
+  // results: the list can always be opened, as the sources line shows only then
+  const more = rows.length > SHORT || (tab === "results" && rows.length > 0);
   const Icon = open ? ChevronsDownUp : ChevronsUpDown;
 
   return (
@@ -140,6 +141,13 @@ export function ComingUp({ events, results, open, setOpen }: {
             </div>
           </CardContent>
         </Card>
+        {/* the opened results list: where the results come from, and the credit e-Stat's terms ask for */}
+        {open && tab === "results" && (
+          <p className="text-xs text-muted-foreground">
+            Sources: central banks and national statistics offices. This service uses API functions from e-Stat,
+            however its contents are not guaranteed by government.
+          </p>
+        )}
       </div>
     </section>
   );
